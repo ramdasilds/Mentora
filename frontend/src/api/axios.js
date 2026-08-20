@@ -13,8 +13,6 @@ api.interceptors.request.use(
   (config) => {
     const access = localStorage.getItem("access");
 
-    console.log("ACCESS TOKEN:", access);
-
     if (access) {
       config.headers.Authorization = `Bearer ${access}`;
     }
@@ -39,7 +37,6 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Don't refresh the token-refresh request itself
     if (
       error.response?.status === 401 &&
       !originalRequest?._retry &&
@@ -62,15 +59,13 @@ api.interceptors.response.use(
 
       try {
         const response = await axios.post(
-          "http://127.0.0.1:8000/api/token/refresh/",
+          `${import.meta.env.VITE_API_URL}token/refresh/`,
           {
             refresh: refresh,
           }
         );
 
         const newAccess = response.data.access;
-
-        console.log("NEW ACCESS TOKEN:", newAccess);
 
         // Save new access token
         localStorage.setItem("access", newAccess);

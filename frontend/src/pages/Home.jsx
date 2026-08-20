@@ -2,7 +2,7 @@ import Hero from "../components/Hero";
 import Stats from "../components/Stats";
 import AboutSection from "../components/AboutSection";
 import Features from "../components/Features";
-import HowItWorks from "../components/HowItWorks";
+import HowItWorks from "../components/HowItworks";
 import WhyChoose from "../components/WhyChoose";
 import MentorsSection from "../components/MentorsSection";
 import Testimonials from "../components/Testimonials";
