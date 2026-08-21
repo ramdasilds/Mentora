@@ -174,7 +174,7 @@ ASGI_APPLICATION = "backend.asgi.application"
 
 DATABASES = {
     'default': dj_database_url.config(
-        default=os.getenv('mysql://avnadmin:AVNS_4H-ug7JlMk-AeZ-k7DX@mysql-109bfac0-mentora2026.e.aivencloud.com:17054/defaultdb?ssl-mode=REQUIRED'),
+        default=os.getenv('DATABASE_URL'),
         conn_max_age=600,
         conn_health_checks=True,
     )
