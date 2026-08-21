@@ -6,6 +6,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from datetime import timedelta
 import os
+import dj_database_url
 
 
 # =========================================================
@@ -172,43 +173,13 @@ ASGI_APPLICATION = "backend.asgi.application"
 #
 
 DATABASES = {
-
-    "default": {
-
-        "ENGINE": "django.db.backends.mysql",
-
-        "NAME": os.getenv(
-            "DB_NAME",
-            "mentora"
-        ),
-
-        "USER": os.getenv(
-            "DB_USER",
-            "root"
-        ),
-
-        "PASSWORD": os.getenv(
-            "DB_PASSWORD",
-            ""
-        ),
-
-        "HOST": os.getenv(
-            "DB_HOST",
-            "localhost"
-        ),
-
-        "PORT": os.getenv(
-            "DB_PORT",
-            "3306"
-        ),
-
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
-
-    }
-
+    'default': dj_database_url.config(
+        default=os.getenv('mysql://avnadmin:AVNS_4H-ug7JlMk-AeZ-k7DX@mysql-109bfac0-mentora2026.e.aivencloud.com:17054/defaultdb?ssl-mode=REQUIRED'),
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
+
 
 
 # =========================================================
