@@ -1,5 +1,5 @@
 """
-Django settings for backend project.
+Django settings for Mentora backend project.
 """
 
 from pathlib import Path
@@ -15,6 +15,7 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load local .env
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -41,7 +42,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "ALLOWED_HOSTS",
-        "127.0.0.1,localhost"
+        "127.0.0.1,localhost,mentora-backend-rl2k.onrender.com"
     ).split(",")
     if host.strip()
 ]
@@ -88,6 +89,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
 
+    # CORS should be near the top
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.security.SecurityMiddleware",
@@ -122,8 +124,7 @@ ROOT_URLCONF = "backend.urls"
 TEMPLATES = [
 
     {
-        "BACKEND":
-            "django.template.backends.django.DjangoTemplates",
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
 
         "DIRS": [],
 
@@ -158,28 +159,75 @@ ASGI_APPLICATION = "backend.asgi.application"
 
 
 # =========================================================
-# DATABASE - MYSQL
+# DATABASE
+# =========================================================
+#
+# Production:
+#   DATABASE_URL available -> use it
+#
+# Otherwise:
+#   DB_NAME
+#   DB_USER
+#   DB_PASSWORD
+#   DB_HOST
+#   DB_PORT
+#
+# This supports both local MySQL and Aiven/Render.
 # =========================================================
 
-# Render / Production MySQL
-#
-# Render ke environment variables me ye values set karenge:
-#
-# DB_NAME
-# DB_USER
-# DB_PASSWORD
-# DB_HOST
-# DB_PORT
-#
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.getenv('DATABASE_URL'),
-        conn_max_age=600,
-        conn_health_checks=True,
-    )
-}
 
+if DATABASE_URL:
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+
+else:
+
+    DATABASES = {
+
+        "default": {
+
+            "ENGINE": "django.db.backends.mysql",
+
+            "NAME": os.getenv(
+                "DB_NAME",
+                "mentora"
+            ),
+
+            "USER": os.getenv(
+                "DB_USER",
+                "root"
+            ),
+
+            "PASSWORD": os.getenv(
+                "DB_PASSWORD",
+                ""
+            ),
+
+            "HOST": os.getenv(
+                "DB_HOST",
+                "localhost"
+            ),
+
+            "PORT": os.getenv(
+                "DB_PORT",
+                "3306"
+            ),
+
+            "OPTIONS": {
+                "charset": "utf8mb4",
+            },
+
+        }
+
+    }
 
 
 # =========================================================
@@ -245,6 +293,14 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME":
         timedelta(days=1),
 
+    "ROTATE_REFRESH_TOKENS": False,
+
+    "BLACKLIST_AFTER_ROTATION": False,
+
+    "AUTH_HEADER_TYPES": (
+        "Bearer",
+    ),
+
 }
 
 
@@ -305,6 +361,9 @@ STORAGES = {
 # =========================================================
 # CORS
 # =========================================================
+#
+# Temporary: allow frontend while deployment is being tested.
+# =========================================================
 
 CORS_ALLOW_ALL_ORIGINS = (
     os.getenv(
@@ -315,21 +374,43 @@ CORS_ALLOW_ALL_ORIGINS = (
 
 
 # =========================================================
-# CSRF
+# CORS ALLOWED ORIGINS
+# =========================================================
+
+CORS_ALLOWED_ORIGINS = [
+
+    "https://mentora-mauve.vercel.app",
+
+]
+
+
+# =========================================================
+# CSRF TRUSTED ORIGINS
 # =========================================================
 
 CSRF_TRUSTED_ORIGINS = [
 
-    origin.strip()
+    "https://mentora-mauve.vercel.app",
 
-    for origin in os.getenv(
-        "CSRF_TRUSTED_ORIGINS",
-        ""
-    ).split(",")
-
-    if origin.strip()
+    "https://mentora-backend-rl2k.onrender.com",
 
 ]
+
+
+# Also allow additional origins from Render environment variable
+extra_csrf_origins = os.getenv(
+    "CSRF_TRUSTED_ORIGINS",
+    ""
+).split(",")
+
+
+for origin in extra_csrf_origins:
+
+    origin = origin.strip()
+
+    if origin and origin not in CSRF_TRUSTED_ORIGINS:
+
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
 
 # =========================================================
@@ -394,6 +475,16 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 if not DEBUG:
 
+    # Render runs behind a proxy/load balancer.
+    # This tells Django that the original request was HTTPS.
+
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
+
+    SECURE_SSL_REDIRECT = True
+
     SECURE_BROWSER_XSS_FILTER = True
 
     SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -406,4 +497,9 @@ if not DEBUG:
 
     CSRF_COOKIE_SECURE = True
 
-    SECURE_SSL_REDIRECT = True
+
+# =========================================================
+# DEFAULT PRIMARY KEY
+# =========================================================
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
