@@ -368,7 +368,7 @@ STORAGES = {
 CORS_ALLOW_ALL_ORIGINS = (
     os.getenv(
         "CORS_ALLOW_ALL_ORIGINS",
-        "True"
+        "False"
     ).lower() == "true"
 )
 
