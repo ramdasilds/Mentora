@@ -362,24 +362,31 @@ STORAGES = {
 # CORS
 # =========================================================
 #
-# Temporary: allow frontend while deployment is being tested.
+# Production frontend domains:
+#   - mentorazone.com
+#   - www.mentorazone.com
+#
+# Local development:
+#   - localhost:5173
+#   - 127.0.0.1:5173
+#
 # =========================================================
 
-CORS_ALLOW_ALL_ORIGINS = (
-    os.getenv(
-        "CORS_ALLOW_ALL_ORIGINS",
-        "False"
-    ).lower() == "true"
-)
+CORS_ALLOW_ALL_ORIGINS = False
 
-
-# =========================================================
-# CORS ALLOWED ORIGINS
-# =========================================================
 
 CORS_ALLOWED_ORIGINS = [
 
+    # Local development
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+
+    # Old Vercel domain
     "https://mentora-mauve.vercel.app",
+
+    # New custom domain
+    "https://mentorazone.com",
+    "https://www.mentorazone.com",
 
 ]
 
@@ -390,8 +397,18 @@ CORS_ALLOWED_ORIGINS = [
 
 CSRF_TRUSTED_ORIGINS = [
 
+    # Local development
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+
+    # Old Vercel domain
     "https://mentora-mauve.vercel.app",
 
+    # New custom domain
+    "https://mentorazone.com",
+    "https://www.mentorazone.com",
+
+    # Render backend
     "https://mentora-backend-rl2k.onrender.com",
 
 ]
