@@ -8,6 +8,7 @@ import {
   Search,
   Download,
 } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 import api from "../api/axios";
 
 function Resources() {
@@ -15,6 +16,18 @@ function Resources() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
+
+  // ==========================================
+  // SEO
+  // ==========================================
+
+  const pageTitle =
+    "Learning Resources | Programming, Career & Interview Preparation | Mentora";
+
+  const pageDescription =
+    "Explore Mentora learning resources for programming, web development, databases, tools, interviews and career preparation. Learn practical skills and grow your career.";
+
+  const pageUrl = "https://mentorazone.com/resources";
 
   // ==========================================
   // LOAD RESOURCES
@@ -109,7 +122,19 @@ function Resources() {
       return resource.file;
     }
 
-    return `http://127.0.0.1:8000${resource.file}`;
+    /*
+      Production backend URL.
+      This prevents deployed website from trying
+      to open 127.0.0.1.
+    */
+
+    const apiBase =
+      import.meta.env.VITE_API_URL ||
+      "https://mentora-backend-rl2k.onrender.com";
+
+    const cleanBase = apiBase.replace(/\/+$/, "");
+
+    return `${cleanBase}${resource.file}`;
   };
 
   // ==========================================
@@ -137,21 +162,42 @@ function Resources() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl shadow p-10 text-center">
+      <>
+        <Helmet>
+          <title>{pageTitle}</title>
 
-          <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mx-auto" />
+          <meta
+            name="description"
+            content={pageDescription}
+          />
 
-          <h2 className="text-xl font-bold mt-5">
-            Loading Resources...
-          </h2>
+          <meta
+            name="robots"
+            content="index, follow"
+          />
 
-          <p className="text-gray-500 mt-2">
-            Please wait.
-          </p>
+          <link
+            rel="canonical"
+            href={pageUrl}
+          />
+        </Helmet>
 
+        <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
+          <div className="bg-white rounded-2xl shadow p-10 text-center">
+
+            <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mx-auto" />
+
+            <h2 className="text-xl font-bold mt-5">
+              Loading Resources...
+            </h2>
+
+            <p className="text-gray-500 mt-2">
+              Please wait.
+            </p>
+
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -160,462 +206,528 @@ function Resources() {
   // ==========================================
 
   return (
-    <div className="min-h-screen bg-gray-100">
-
+    <>
       {/* ======================================
-          HEADER
+          SEO
       ====================================== */}
 
-      <div className="bg-blue-700 text-white px-6 py-10">
+      <Helmet>
+        <title>{pageTitle}</title>
 
-        <div className="max-w-7xl mx-auto">
+        <meta
+          name="description"
+          content={pageDescription}
+        />
 
-          <div className="flex items-center gap-4">
+        <meta
+          name="robots"
+          content="index, follow"
+        />
 
-            <div className="bg-white/20 p-3 rounded-xl">
-              <BookOpen size={35} />
-            </div>
+        <link
+          rel="canonical"
+          href={pageUrl}
+        />
 
-            <div>
+        {/* OPEN GRAPH */}
 
-              <h1 className="text-3xl md:text-4xl font-bold">
-                Learning Resources
-              </h1>
+        <meta
+          property="og:title"
+          content="Learning Resources | Mentora"
+        />
 
-              <p className="text-blue-100 mt-2">
-                Useful resources to improve your skills and grow your career.
-              </p>
+        <meta
+          property="og:description"
+          content={pageDescription}
+        />
+
+        <meta
+          property="og:url"
+          content={pageUrl}
+        />
+
+        <meta
+          property="og:type"
+          content="website"
+        />
+
+        <meta
+          property="og:site_name"
+          content="Mentora"
+        />
+
+        {/* TWITTER */}
+
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+        />
+
+        <meta
+          name="twitter:title"
+          content="Learning Resources | Mentora"
+        />
+
+        <meta
+          name="twitter:description"
+          content={pageDescription}
+        />
+      </Helmet>
+
+      <main className="min-h-screen bg-gray-100">
+
+        {/* ======================================
+            HEADER
+        ====================================== */}
+
+        <header className="bg-blue-700 text-white px-6 py-10">
+
+          <div className="max-w-7xl mx-auto">
+
+            <div className="flex items-center gap-4">
+
+              <div className="bg-white/20 p-3 rounded-xl">
+                <BookOpen size={35} />
+              </div>
+
+              <div>
+
+                <h1 className="text-3xl md:text-4xl font-bold">
+                  Learning Resources
+                </h1>
+
+                <p className="text-blue-100 mt-2">
+                  Useful resources to improve your skills,
+                  prepare for interviews and grow your career.
+                </p>
+
+              </div>
 
             </div>
 
           </div>
 
-        </div>
+        </header>
 
-      </div>
+        {/* ======================================
+            MAIN
+        ====================================== */}
 
-      {/* ======================================
-          MAIN
-      ====================================== */}
+        <div className="max-w-7xl mx-auto px-6 py-8">
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+          {/* SEARCH + CATEGORY */}
 
-        {/* SEARCH + CATEGORY */}
+          <section
+            aria-label="Search and filter learning resources"
+            className="bg-white rounded-2xl shadow p-5 mb-8"
+          >
 
-        <div className="bg-white rounded-2xl shadow p-5 mb-8">
+            <div className="flex flex-col md:flex-row gap-4">
 
-          <div className="flex flex-col md:flex-row gap-4">
+              {/* SEARCH */}
 
-            {/* SEARCH */}
+              <div className="relative flex-1">
 
-            <div className="relative flex-1">
+                <Search
+                  size={20}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                />
 
-              <Search
-                size={20}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-              />
+                <input
+                  type="search"
+                  placeholder="Search resources..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search resources"
+                  className="
+                    w-full
+                    border
+                    rounded-xl
+                    py-3
+                    pl-12
+                    pr-4
+                    outline-none
+                    focus:ring-2
+                    focus:ring-blue-500
+                  "
+                />
 
-              <input
-                type="text"
-                placeholder="Search resources..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+              </div>
+
+              {/* CATEGORY */}
+
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                aria-label="Filter resources by category"
                 className="
-                  w-full
                   border
                   rounded-xl
+                  px-4
                   py-3
-                  pl-12
-                  pr-4
+                  md:w-64
                   outline-none
                   focus:ring-2
                   focus:ring-blue-500
                 "
-              />
+              >
+
+                {categories.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+
+              </select>
 
             </div>
 
-            {/* CATEGORY */}
+          </section>
 
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="
-                border
-                rounded-xl
-                px-4
-                py-3
-                md:w-64
-                outline-none
-                focus:ring-2
-                focus:ring-blue-500
-              "
-            >
+          {/* ======================================
+              RESOURCE LIST HEADING
+          ====================================== */}
 
-              {categories.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+          <section>
 
-            </select>
+            <div className="flex justify-between items-center mb-5">
 
-          </div>
+              <div>
 
-        </div>
+                <h2 className="text-2xl font-bold text-gray-800">
+                  Explore Learning Resources
+                </h2>
 
-        {/* ======================================
-            COUNT
-        ====================================== */}
+                <p className="text-gray-500 mt-1">
+                  {filteredResources.length} resources available
+                </p>
 
-        <div className="flex justify-between items-center mb-5">
+              </div>
 
-          <div>
-
-            <h2 className="text-2xl font-bold text-gray-800">
-              Explore Resources
-            </h2>
-
-            <p className="text-gray-500 mt-1">
-              {filteredResources.length} resources available
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* ======================================
-            NO RESOURCES
-        ====================================== */}
-
-        {filteredResources.length === 0 ? (
-
-          <div className="bg-white rounded-2xl shadow p-12 text-center">
-
-            <div className="text-5xl mb-4">
-              📚
             </div>
 
-            <h2 className="text-xl font-bold">
-              No Resources Found
-            </h2>
+            {/* ======================================
+                NO RESOURCES
+            ====================================== */}
 
-            <p className="text-gray-500 mt-2">
-              Try searching with another keyword or category.
-            </p>
+            {filteredResources.length === 0 ? (
 
-          </div>
+              <div className="bg-white rounded-2xl shadow p-12 text-center">
 
-        ) : (
-
-          /* ====================================
-             RESOURCE GRID
-          ==================================== */
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-            {filteredResources.map((resource) => {
-
-              const linkUrl = getLinkUrl(resource);
-              const fileUrl = getFileUrl(resource);
-
-              return (
-
-                <div
-                  key={resource.id}
-                  className="
-                    bg-white
-                    rounded-2xl
-                    shadow-md
-                    hover:shadow-xl
-                    transition
-                    duration-300
-                    p-6
-                    flex
-                    flex-col
-                  "
-                >
-
-                  {/* ======================================
-                      ICON + TYPE
-                  ====================================== */}
-
-                  <div className="flex justify-between items-start">
-
-                    <div
-                      className="
-                        bg-blue-100
-                        text-blue-600
-                        p-3
-                        rounded-xl
-                        w-fit
-                      "
-                    >
-                      {getIcon(resource.resource_type)}
-                    </div>
-
-                    <span
-                      className="
-                        bg-gray-100
-                        text-gray-600
-                        text-xs
-                        font-semibold
-                        px-3
-                        py-1
-                        rounded-full
-                      "
-                    >
-                      {resource.resource_type}
-                    </span>
-
-                  </div>
-
-                  {/* ======================================
-                      TITLE
-                  ====================================== */}
-
-                  <h3
-                    className="
-                      text-xl
-                      font-bold
-                      text-gray-800
-                      mt-5
-                    "
-                  >
-                    {resource.title}
-                  </h3>
-
-                  {/* ======================================
-                      DESCRIPTION
-                  ====================================== */}
-
-                  <p
-                    className="
-                      text-gray-500
-                      mt-3
-                      leading-relaxed
-                      flex-1
-                    "
-                  >
-                    {resource.description ||
-                      "Learning resource for Mentora students."}
-                  </p>
-
-                  {/* ======================================
-                      CATEGORY
-                  ====================================== */}
-
-                  <div className="mt-5">
-
-                    <span
-                      className="
-                        text-sm
-                        text-blue-600
-                        font-semibold
-                      "
-                    >
-                      {resource.category}
-                    </span>
-
-                  </div>
-
-                  {/* ======================================
-                      LINK BUTTON
-                  ====================================== */}
-
-                  {linkUrl && (
-
-                    <a
-                      href={linkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="
-                        mt-5
-                        bg-blue-600
-                        hover:bg-blue-700
-                        text-white
-                        py-3
-                        rounded-xl
-                        flex
-                        items-center
-                        justify-center
-                        gap-2
-                        font-semibold
-                        transition
-                      "
-                    >
-                      Open Resource
-
-                      <ExternalLink size={18} />
-
-                    </a>
-
-                  )}
-
-                  {/* ======================================
-                      FILE BUTTONS
-                  ====================================== */}
-
-                  {fileUrl && (
-
-                    <div
-                      className={
-                        linkUrl
-                          ? "grid grid-cols-2 gap-3 mt-3"
-                          : "grid grid-cols-2 gap-3 mt-5"
-                      }
-                    >
-
-                      {/* OPEN PDF */}
-
-                      <a
-                        href={fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="
-                          bg-indigo-600
-                          hover:bg-indigo-700
-                          text-white
-                          py-3
-                          rounded-xl
-                          flex
-                          items-center
-                          justify-center
-                          gap-2
-                          font-semibold
-                          transition
-                        "
-                      >
-
-                        Open PDF
-
-                        <ExternalLink size={18} />
-
-                      </a>
-
-                      {/* DOWNLOAD */}
-
-                      <a
-                        href={fileUrl}
-                        download
-                        className="
-                          bg-green-600
-                          hover:bg-green-700
-                          text-white
-                          py-3
-                          rounded-xl
-                          flex
-                          items-center
-                          justify-center
-                          gap-2
-                          font-semibold
-                          transition
-                        "
-                      >
-
-                        Download
-
-                        <Download size={18} />
-
-                      </a>
-
-                    </div>
-
-                  )}
-
-                  {/* ======================================
-                      NOTHING AVAILABLE
-                  ====================================== */}
-
-                  {!linkUrl && !fileUrl && (
-
-                    <button
-                      disabled
-                      className="
-                        mt-5
-                        bg-gray-300
-                        text-gray-500
-                        py-3
-                        rounded-xl
-                        font-semibold
-                      "
-                    >
-                      Resource Unavailable
-                    </button>
-
-                  )}
-
+                <div className="text-5xl mb-4">
+                  📚
                 </div>
 
-              );
-            })}
+                <h2 className="text-xl font-bold">
+                  No Resources Found
+                </h2>
 
-          </div>
+                <p className="text-gray-500 mt-2">
+                  Try searching with another keyword or category.
+                </p>
 
-        )}
+              </div>
 
-        {/* ======================================
-            CAREER SECTION
-        ====================================== */}
+            ) : (
 
-        <div
-          className="
-            mt-10
-            bg-gradient-to-r
-            from-blue-600
-            to-indigo-600
-            rounded-2xl
-            p-8
-            text-white
-          "
-        >
+              /* ====================================
+                 RESOURCE GRID
+              ==================================== */
 
-          <div
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {filteredResources.map((resource) => {
+
+                  const linkUrl = getLinkUrl(resource);
+                  const fileUrl = getFileUrl(resource);
+
+                  return (
+
+                    <article
+                      key={resource.id}
+                      className="
+                        bg-white
+                        rounded-2xl
+                        shadow-md
+                        hover:shadow-xl
+                        transition
+                        duration-300
+                        p-6
+                        flex
+                        flex-col
+                      "
+                    >
+
+                      {/* ICON + TYPE */}
+
+                      <div className="flex justify-between items-start">
+
+                        <div
+                          className="
+                            bg-blue-100
+                            text-blue-600
+                            p-3
+                            rounded-xl
+                            w-fit
+                          "
+                        >
+                          {getIcon(resource.resource_type)}
+                        </div>
+
+                        <span
+                          className="
+                            bg-gray-100
+                            text-gray-600
+                            text-xs
+                            font-semibold
+                            px-3
+                            py-1
+                            rounded-full
+                          "
+                        >
+                          {resource.resource_type}
+                        </span>
+
+                      </div>
+
+                      {/* TITLE */}
+
+                      <h3
+                        className="
+                          text-xl
+                          font-bold
+                          text-gray-800
+                          mt-5
+                        "
+                      >
+                        {resource.title}
+                      </h3>
+
+                      {/* DESCRIPTION */}
+
+                      <p
+                        className="
+                          text-gray-500
+                          mt-3
+                          leading-relaxed
+                          flex-1
+                        "
+                      >
+                        {resource.description ||
+                          "Learning resource for Mentora students."}
+                      </p>
+
+                      {/* CATEGORY */}
+
+                      <div className="mt-5">
+
+                        <span
+                          className="
+                            text-sm
+                            text-blue-600
+                            font-semibold
+                          "
+                        >
+                          {resource.category}
+                        </span>
+
+                      </div>
+
+                      {/* LINK BUTTON */}
+
+                      {linkUrl && (
+
+                        <a
+                          href={linkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="
+                            mt-5
+                            bg-blue-600
+                            hover:bg-blue-700
+                            text-white
+                            py-3
+                            rounded-xl
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                            font-semibold
+                            transition
+                          "
+                        >
+                          Open Resource
+
+                          <ExternalLink size={18} />
+
+                        </a>
+
+                      )}
+
+                      {/* FILE BUTTONS */}
+
+                      {fileUrl && (
+
+                        <div
+                          className={
+                            linkUrl
+                              ? "grid grid-cols-2 gap-3 mt-3"
+                              : "grid grid-cols-2 gap-3 mt-5"
+                          }
+                        >
+
+                          {/* OPEN FILE */}
+
+                          <a
+                            href={fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="
+                              bg-indigo-600
+                              hover:bg-indigo-700
+                              text-white
+                              py-3
+                              rounded-xl
+                              flex
+                              items-center
+                              justify-center
+                              gap-2
+                              font-semibold
+                              transition
+                            "
+                          >
+
+                            Open File
+
+                            <ExternalLink size={18} />
+
+                          </a>
+
+                          {/* DOWNLOAD */}
+
+                          <a
+                            href={fileUrl}
+                            download
+                            className="
+                              bg-green-600
+                              hover:bg-green-700
+                              text-white
+                              py-3
+                              rounded-xl
+                              flex
+                              items-center
+                              justify-center
+                              gap-2
+                              font-semibold
+                              transition
+                            "
+                          >
+
+                            Download
+
+                            <Download size={18} />
+
+                          </a>
+
+                        </div>
+
+                      )}
+
+                      {/* NOTHING AVAILABLE */}
+
+                      {!linkUrl && !fileUrl && (
+
+                        <button
+                          disabled
+                          className="
+                            mt-5
+                            bg-gray-300
+                            text-gray-500
+                            py-3
+                            rounded-xl
+                            font-semibold
+                          "
+                        >
+                          Resource Unavailable
+                        </button>
+
+                      )}
+
+                    </article>
+
+                  );
+                })}
+
+              </div>
+
+            )}
+
+          </section>
+
+          {/* ======================================
+              CAREER SECTION
+          ====================================== */}
+
+          <section
             className="
-              flex
-              flex-col
-              md:flex-row
-              items-center
-              justify-between
-              gap-6
+              mt-10
+              bg-gradient-to-r
+              from-blue-600
+              to-indigo-600
+              rounded-2xl
+              p-8
+              text-white
             "
           >
 
-            <div>
-
-              <h2
-                className="
-                  text-2xl
-                  md:text-3xl
-                  font-bold
-                "
-              >
-                🚀 Keep Learning, Keep Growing
-              </h2>
-
-              <p className="text-blue-100 mt-2">
-                Use these resources regularly and discuss your doubts with your mentor.
-              </p>
-
-            </div>
-
             <div
               className="
-                bg-white/20
-                rounded-xl
-                p-4
+                flex
+                flex-col
+                md:flex-row
+                items-center
+                justify-between
+                gap-6
               "
             >
-              <BookOpen size={40} />
+
+              <div>
+
+                <h2
+                  className="
+                    text-2xl
+                    md:text-3xl
+                    font-bold
+                  "
+                >
+                  🚀 Keep Learning, Keep Growing
+                </h2>
+
+                <p className="text-blue-100 mt-2">
+                  Use these resources regularly and discuss
+                  your doubts with your mentor.
+                </p>
+
+              </div>
+
+              <div
+                className="
+                  bg-white/20
+                  rounded-xl
+                  p-4
+                "
+              >
+                <BookOpen size={40} />
+              </div>
+
             </div>
 
-          </div>
+          </section>
 
         </div>
 
-      </div>
-
-    </div>
+      </main>
+    </>
   );
 }
 

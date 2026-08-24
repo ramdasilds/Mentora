@@ -6,21 +6,16 @@ import App from "./App";
 import "./index.css";
 
 import { AuthProvider } from "./context/AuthContext";
+import { HelmetProvider } from "react-helmet-async";
 
 createRoot(document.getElementById("root")).render(
-
-    <StrictMode>
-
-        <BrowserRouter>
-
-            <AuthProvider>
-
-                <App />
-
-            </AuthProvider>
-
-        </BrowserRouter>
-
-    </StrictMode>
-
+  <StrictMode>
+    <BrowserRouter>
+      <HelmetProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </HelmetProvider>
+    </BrowserRouter>
+  </StrictMode>
 );

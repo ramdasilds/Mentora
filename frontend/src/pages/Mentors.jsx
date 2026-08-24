@@ -11,70 +11,124 @@ import {
 } from "react-icons/fa";
 
 function Mentors() {
-
   const navigate = useNavigate();
 
   const [mentors, setMentors] = useState([]);
-
   const [search, setSearch] = useState("");
+
+  // =====================================================
+  // SEO
+  // =====================================================
+
+  useEffect(() => {
+    document.title = "Expert Mentors | Mentora";
+
+    const description =
+      "Find experienced mentors on Mentora. Learn from verified industry professionals, improve your skills, prepare for interviews, build projects and grow your career.";
+
+    let metaDescription = document.querySelector(
+      'meta[name="description"]'
+    );
+
+    if (!metaDescription) {
+      metaDescription = document.createElement("meta");
+      metaDescription.setAttribute("name", "description");
+      document.head.appendChild(metaDescription);
+    }
+
+    metaDescription.setAttribute("content", description);
+
+    // Canonical URL
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+
+    canonical.setAttribute(
+      "href",
+      "https://mentorazone.com/mentors"
+    );
+
+    return () => {
+      document.title = "Mentora | Student Mentorship Platform";
+    };
+  }, []);
+
+  // =====================================================
+  // LOAD MENTORS
+  // =====================================================
 
   useEffect(() => {
     loadMentors();
   }, []);
 
   const loadMentors = async () => {
-
     try {
-
       const res = await api.get("mentors/");
 
-      setMentors(res.data);
-
+      setMentors(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-
-      console.log(err);
-
+      console.log("Failed to load mentors:", err);
+      setMentors([]);
     }
-
   };
 
+  // =====================================================
+  // SEARCH
+  // =====================================================
+
   const filteredMentors = mentors.filter((mentor) =>
-    mentor.name.toLowerCase().includes(search.toLowerCase())
+    (mentor.name || "")
+      .toLowerCase()
+      .includes(search.toLowerCase())
   );
 
-  return (
+  // =====================================================
+  // IMAGE FALLBACK
+  // =====================================================
 
+  const handleImageError = (e) => {
+    e.currentTarget.src =
+      "https://via.placeholder.com/500x500?text=Mentora+Mentor";
+  };
+
+  return (
     <div className="bg-gray-50 min-h-screen">
 
-      {/* HERO */}
+      {/* =====================================================
+          HERO
+      ====================================================== */}
 
       <section className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 text-white">
 
         <div className="max-w-7xl mx-auto px-6 py-24 text-center">
 
           <h1 className="text-5xl md:text-6xl font-bold">
-
             Meet Our Expert Mentors
-
           </h1>
 
           <p className="text-xl mt-6 text-gray-200 max-w-3xl mx-auto">
-
-            Learn directly from verified mentors and industry professionals
-            to accelerate your career.
-
+            Find experienced and verified mentors on Mentora.
+            Learn directly from industry professionals, improve your
+            skills, prepare for interviews and accelerate your career.
           </p>
 
           <div className="relative max-w-2xl mx-auto mt-12">
 
-            <FaSearch className="absolute left-5 top-5 text-gray-500 text-xl"/>
+            <FaSearch className="absolute left-5 top-5 text-gray-500 text-xl" />
 
             <input
               type="text"
               placeholder="Search Mentor..."
               value={search}
-              onChange={(e)=>setSearch(e.target.value)}
-              className="w-full pl-14 pr-6 py-5 rounded-2xl text-gray-800 text-lg shadow-lg"
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search mentors"
+              className="w-full pl-14 pr-6 py-5 rounded-2xl text-gray-800 text-lg shadow-lg outline-none focus:ring-4 focus:ring-blue-300"
             />
 
           </div>
@@ -84,8 +138,9 @@ function Mentors() {
       </section>
 
 
-
-      {/* STATS */}
+      {/* =====================================================
+          STATS
+      ====================================================== */}
 
       <section className="py-16">
 
@@ -148,112 +203,136 @@ function Mentors() {
       </section>
 
 
-
-      {/* MENTOR CARDS */}
+      {/* =====================================================
+          MENTOR CARDS
+      ====================================================== */}
 
       <section className="pb-24">
 
         <div className="max-w-7xl mx-auto px-6">
 
-          <div className="grid md:grid-cols-3 gap-8">
+          {filteredMentors.length === 0 ? (
 
-            {filteredMentors.map((mentor)=>(
+            <div className="bg-white rounded-3xl shadow-lg p-12 text-center">
 
-              <div
-                key={mentor.id}
-                className="bg-white rounded-3xl shadow-xl overflow-hidden hover:-translate-y-2 transition duration-300"
-              >
+              <FaSearch className="text-5xl text-gray-300 mx-auto mb-5" />
 
-                <img
-                  src={mentor.profile_image}
-                  alt={mentor.name}
-                  className="w-full h-72 object-cover"
-                />
+              <h2 className="text-2xl font-bold text-gray-700">
+                No mentors found
+              </h2>
 
-                <div className="p-7">
+              <p className="text-gray-500 mt-3">
+                Try searching with a different mentor name.
+              </p>
 
-                  <h2 className="text-2xl font-bold">
+            </div>
 
-                    {mentor.name}
+          ) : (
 
-                  </h2>
+            <div className="grid md:grid-cols-3 gap-8">
 
-                  <p className="text-blue-600 font-semibold mt-2">
+              {filteredMentors.map((mentor) => (
 
-                    {mentor.expertise}
+                <article
+                  key={mentor.id}
+                  className="bg-white rounded-3xl shadow-xl overflow-hidden hover:-translate-y-2 transition duration-300"
+                >
 
-                  </p>
+                  {/* Mentor Image */}
 
-                  <div className="mt-5 space-y-3">
+                  <img
+                    src={
+                      mentor.profile_image ||
+                      "https://via.placeholder.com/500x500?text=Mentora+Mentor"
+                    }
+                    alt={`${mentor.name || "Mentora Mentor"} - Expert Mentor`}
+                    title={`${mentor.name || "Mentora Mentor"} - Mentora`}
+                    loading="lazy"
+                    onError={handleImageError}
+                    className="w-full h-72 object-cover"
+                  />
 
-                    <p className="flex items-center gap-3">
+                  <div className="p-7">
 
-                      <FaUserGraduate className="text-blue-600"/>
+                    <h2 className="text-2xl font-bold">
 
-                      {mentor.college}
+                      {mentor.name || "Mentora Mentor"}
 
-                    </p>
+                    </h2>
 
-                    <p className="flex items-center gap-3">
+                    <p className="text-blue-600 font-semibold mt-2">
 
-                      <FaBookOpen className="text-green-600"/>
-
-                      {mentor.experience} Years Experience
-
-                    </p>
-
-                    <p className="flex items-center gap-3">
-
-                      <FaRupeeSign className="text-purple-600"/>
-
-                      ₹ {mentor.hourly_fee}/Session
-
-                    </p>
-
-                    <p className="flex items-center gap-3">
-
-                      <FaStar className="text-yellow-500"/>
-
-                      4.9 (120 Reviews)
+                      {mentor.expertise || "Professional Mentor"}
 
                     </p>
+
+                    <div className="mt-5 space-y-3">
+
+                      <p className="flex items-center gap-3">
+
+                        <FaUserGraduate className="text-blue-600" />
+
+                        {mentor.college || "Experienced Professional"}
+
+                      </p>
+
+                      <p className="flex items-center gap-3">
+
+                        <FaBookOpen className="text-green-600" />
+
+                        {mentor.experience || 0} Years Experience
+
+                      </p>
+
+                      <p className="flex items-center gap-3">
+
+                        <FaRupeeSign className="text-purple-600" />
+
+                        ₹ {mentor.hourly_fee || 0} / Session
+
+                      </p>
+
+                      <p className="flex items-center gap-3">
+
+                        <FaStar className="text-yellow-500" />
+
+                        4.9 (120 Reviews)
+
+                      </p>
+
+                    </div>
+
+                    <div className="flex gap-4 mt-8">
+
+                      <button
+                        onClick={() =>
+                          navigate(`/mentor/${mentor.id}`)
+                        }
+                        className="w-full bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-xl transition"
+                      >
+                        View Profile
+                      </button>
+
+                    </div>
 
                   </div>
 
-                  <div className="flex gap-4 mt-8">
+                </article>
 
-                    <button
-                      onClick={()=>navigate(`/mentor/${mentor.id}`)}
-                      className="w-1/2 bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-xl"
-                    >
+              ))}
 
-                      View Profile
+            </div>
 
-                    </button>
-
-                    {/* <button
-                      onClick={()=>navigate(`/booking/${mentor.id}`)}
-                      className="w-1/2 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl"
-                    >
-
-                      Book Now
-
-                    </button> */}
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            ))}
-
-          </div>
+          )}
 
         </div>
 
       </section>
-            {/* WHY CHOOSE OUR MENTORS */}
+
+
+      {/* =====================================================
+          WHY CHOOSE OUR MENTORS
+      ====================================================== */}
 
       <section className="bg-white py-24">
 
@@ -267,56 +346,68 @@ function Mentors() {
 
             <div className="bg-gray-50 rounded-2xl shadow-lg p-8 text-center hover:shadow-2xl transition">
 
-              <div className="text-5xl mb-5">🎓</div>
+              <div className="text-5xl mb-5">
+                🎓
+              </div>
 
               <h3 className="text-2xl font-bold mb-3">
                 Verified Experts
               </h3>
 
               <p className="text-gray-600">
-                Learn from carefully verified professionals and experienced mentors.
+                Learn from carefully verified professionals and
+                experienced mentors.
               </p>
 
             </div>
 
             <div className="bg-gray-50 rounded-2xl shadow-lg p-8 text-center hover:shadow-2xl transition">
 
-              <div className="text-5xl mb-5">💼</div>
+              <div className="text-5xl mb-5">
+                💼
+              </div>
 
               <h3 className="text-2xl font-bold mb-3">
                 Industry Experience
               </h3>
 
               <p className="text-gray-600">
-                Get practical guidance from mentors working in top companies.
+                Get practical guidance from mentors working in
+                different industries and companies.
               </p>
 
             </div>
 
             <div className="bg-gray-50 rounded-2xl shadow-lg p-8 text-center hover:shadow-2xl transition">
 
-              <div className="text-5xl mb-5">⭐</div>
+              <div className="text-5xl mb-5">
+                ⭐
+              </div>
 
               <h3 className="text-2xl font-bold mb-3">
                 High Ratings
               </h3>
 
               <p className="text-gray-600">
-                Thousands of successful mentorship sessions with excellent reviews.
+                Learn from mentors through successful mentorship
+                sessions and valuable reviews.
               </p>
 
             </div>
 
             <div className="bg-gray-50 rounded-2xl shadow-lg p-8 text-center hover:shadow-2xl transition">
 
-              <div className="text-5xl mb-5">📈</div>
+              <div className="text-5xl mb-5">
+                📈
+              </div>
 
               <h3 className="text-2xl font-bold mb-3">
                 Career Growth
               </h3>
 
               <p className="text-gray-600">
-                Build skills, crack interviews, and accelerate your career.
+                Build skills, crack interviews and accelerate your
+                career with expert guidance.
               </p>
 
             </div>
@@ -328,8 +419,9 @@ function Mentors() {
       </section>
 
 
-
-      {/* BECOME MENTOR */}
+      {/* =====================================================
+          BECOME MENTOR
+      ====================================================== */}
 
       <section className="bg-gradient-to-r from-indigo-700 to-blue-700 text-white py-24">
 
@@ -340,11 +432,12 @@ function Mentors() {
           </h2>
 
           <p className="text-xl mt-6 text-gray-200">
-            Share your knowledge and help students achieve their dreams by becoming a mentor on Mentora.
+            Share your knowledge and help students achieve their
+            dreams by becoming a mentor on Mentora.
           </p>
 
           <button
-            onClick={() => navigate("/become-mentor")}
+            onClick={() => navigate("/register")}
             className="bg-white text-blue-700 font-bold px-10 py-4 rounded-xl mt-10 hover:scale-105 transition"
           >
             Become a Mentor
@@ -355,8 +448,9 @@ function Mentors() {
       </section>
 
 
-
-      {/* FINAL CTA */}
+      {/* =====================================================
+          FINAL CTA
+      ====================================================== */}
 
       <section className="py-24">
 
@@ -369,7 +463,8 @@ function Mentors() {
             </h2>
 
             <p className="text-xl mt-6 text-gray-200">
-              Connect with expert mentors and start your learning journey today.
+              Connect with expert mentors and start your learning
+              journey today.
             </p>
 
             <div className="flex flex-wrap justify-center gap-5 mt-10">
@@ -402,9 +497,7 @@ function Mentors() {
       </section>
 
     </div>
-
   );
-
 }
 
 export default Mentors;

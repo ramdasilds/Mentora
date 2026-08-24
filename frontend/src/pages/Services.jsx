@@ -11,6 +11,7 @@ import {
   FaCheckCircle,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import api from "../api/axios";
 
 function Services() {
@@ -20,6 +21,19 @@ function Services() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // ==========================================
+  // SEO
+  // ==========================================
+
+  const pageTitle =
+    "Mentorship Services | Career, Technical & Academic Guidance | Mentora";
+
+  const pageDescription =
+    "Explore Mentora's mentorship services including career guidance, technical mentoring, academic support, interview preparation, project guidance and personalized learning.";
+
+  const pageUrl = "https://mentorazone.com/services";
+
+  // ==========================================
   // SERVICE CATEGORIES
   // ==========================================
 
@@ -61,8 +75,7 @@ function Services() {
     activeCategory === "all"
       ? services
       : services.filter(
-          (service) =>
-            service.category === activeCategory
+          (service) => service.category === activeCategory
         );
 
   // ==========================================
@@ -70,13 +83,13 @@ function Services() {
   // ==========================================
 
   const handleBookNow = (service) => {
-  if (!service || !service.id) {
-    alert("Service information is missing.");
-    return;
-  }
+    if (!service || !service.id) {
+      alert("Service information is missing.");
+      return;
+    }
 
-  navigate(`/booking/1?service=${service.id}`);
-};
+    navigate(`/booking/1?service=${service.id}`);
+  };
 
   // ==========================================
   // SERVICE CARD
@@ -120,7 +133,7 @@ function Services() {
     ];
 
     return (
-      <div
+      <article
         className={`bg-white rounded-2xl shadow-lg p-8 border-2 border-transparent ${
           colorClasses[service.category] ||
           "hover:border-blue-500"
@@ -136,9 +149,9 @@ function Services() {
 
         {/* TITLE */}
 
-        <h3 className="text-2xl font-bold mb-3">
+        <h2 className="text-2xl font-bold mb-3">
           {service.name}
-        </h3>
+        </h2>
 
         {/* CATEGORY */}
 
@@ -148,7 +161,7 @@ function Services() {
 
         {/* DESCRIPTION */}
 
-        <p className="text-gray-600 mb-5">
+        <p className="text-gray-600 mb-5 leading-7">
           {service.description}
         </p>
 
@@ -215,7 +228,7 @@ function Services() {
             <FaArrowRight className="text-sm" />
           </button>
         </div>
-      </div>
+      </article>
     );
   };
 
@@ -250,17 +263,33 @@ function Services() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-3xl font-bold text-blue-600 mb-3">
-            Loading Services...
-          </div>
+      <>
+        <Helmet>
+          <title>{pageTitle}</title>
 
-          <p className="text-gray-500">
-            Please wait
-          </p>
+          <meta
+            name="description"
+            content={pageDescription}
+          />
+
+          <link
+            rel="canonical"
+            href={pageUrl}
+          />
+        </Helmet>
+
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-3xl font-bold text-blue-600 mb-3">
+              Loading Services...
+            </div>
+
+            <p className="text-gray-500">
+              Please wait
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -269,265 +298,357 @@ function Services() {
   // ==========================================
 
   return (
-    <div className="bg-gray-50">
+    <>
+      {/* ======================================
+          SEO
+      ====================================== */}
 
-      {/* ====================================== */}
-      {/* HERO */}
-      {/* ====================================== */}
+      <Helmet>
+        <title>{pageTitle}</title>
 
-      <section className="bg-gradient-to-r from-blue-700 to-purple-700 text-white py-20">
-        <div className="max-w-5xl mx-auto text-center px-6">
+        <meta
+          name="description"
+          content={pageDescription}
+        />
 
-          <h1 className="text-5xl font-bold mb-6">
-            Our Services
-          </h1>
+        <meta
+          name="robots"
+          content="index, follow"
+        />
 
-          <p className="text-xl text-gray-200 max-w-3xl mx-auto">
-            Comprehensive mentorship and skill development
-            services designed to help you achieve your
-            career goals.
-          </p>
+        <link
+          rel="canonical"
+          href={pageUrl}
+        />
 
-        </div>
-      </section>
+        {/* OPEN GRAPH */}
 
-      {/* ====================================== */}
-      {/* STATISTICS */}
-      {/* ====================================== */}
+        <meta
+          property="og:title"
+          content="Mentorship Services | Mentora"
+        />
 
-      <section className="py-16 bg-white">
+        <meta
+          property="og:description"
+          content={pageDescription}
+        />
 
-        <div className="max-w-7xl mx-auto px-6">
+        <meta
+          property="og:url"
+          content={pageUrl}
+        />
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <meta
+          property="og:type"
+          content="website"
+        />
 
-            <StatCard
-              icon={FaUsers}
-              number="10,000+"
-              label="Students Mentored"
-              color="blue"
-            />
+        <meta
+          property="og:site_name"
+          content="Mentora"
+        />
 
-            <StatCard
-              icon={FaGraduationCap}
-              number="500+"
-              label="Expert Mentors"
-              color="purple"
-            />
+        {/* TWITTER */}
 
-            <StatCard
-              icon={FaCode}
-              number="200+"
-              label="Skills Covered"
-              color="green"
-            />
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+        />
 
-            <StatCard
-              icon={FaAward}
-              number="95%"
-              label="Success Rate"
-              color="orange"
-            />
+        <meta
+          name="twitter:title"
+          content="Mentorship Services | Mentora"
+        />
+
+        <meta
+          name="twitter:description"
+          content={pageDescription}
+        />
+      </Helmet>
+
+      <main className="bg-gray-50">
+
+        {/* ======================================
+            HERO
+        ====================================== */}
+
+        <section className="bg-gradient-to-r from-blue-700 to-purple-700 text-white py-20">
+          <div className="max-w-5xl mx-auto text-center px-6">
+
+            <h1 className="text-5xl font-bold mb-6">
+              Mentorship Services
+            </h1>
+
+            <p className="text-xl text-gray-200 max-w-3xl mx-auto leading-8">
+              Explore Mentora's academic, career, technical and
+              personal mentorship services designed to help students
+              build skills, prepare for interviews, complete projects
+              and achieve their career goals.
+            </p>
+
+          </div>
+        </section>
+
+        {/* ======================================
+            STATISTICS
+        ====================================== */}
+
+        <section className="py-16 bg-white">
+
+          <div className="max-w-7xl mx-auto px-6">
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+
+              <StatCard
+                icon={FaUsers}
+                number="10,000+"
+                label="Students Mentored"
+                color="blue"
+              />
+
+              <StatCard
+                icon={FaGraduationCap}
+                number="500+"
+                label="Expert Mentors"
+                color="purple"
+              />
+
+              <StatCard
+                icon={FaCode}
+                number="200+"
+                label="Skills Covered"
+                color="green"
+              />
+
+              <StatCard
+                icon={FaAward}
+                number="95%"
+                label="Success Rate"
+                color="orange"
+              />
+
+            </div>
 
           </div>
 
-        </div>
+        </section>
 
-      </section>
+        {/* ======================================
+            CATEGORY FILTER
+        ====================================== */}
 
-      {/* ====================================== */}
-      {/* CATEGORY FILTER */}
-      {/* ====================================== */}
+        <section className="py-12">
 
-      <section className="py-12">
+          <div className="max-w-7xl mx-auto px-6">
 
-        <div className="max-w-7xl mx-auto px-6">
+            <div className="text-center mb-8">
 
-          <div className="flex flex-wrap justify-center gap-4 mb-12">
-
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() =>
-                  setActiveCategory(category.id)
-                }
-                className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
-                  activeCategory === category.id
-                    ? "bg-blue-600 text-white shadow-lg scale-105"
-                    : "bg-white text-gray-700 hover:bg-gray-100 hover:scale-105"
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
-
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* ====================================== */}
-      {/* SERVICES GRID */}
-      {/* ====================================== */}
-
-      <section className="pb-24">
-
-        <div className="max-w-7xl mx-auto px-6">
-
-          {filteredServices.length === 0 ? (
-
-            <div className="bg-white rounded-2xl shadow p-12 text-center">
-
-              <FaRocket className="text-5xl text-gray-300 mx-auto mb-5" />
-
-              <h2 className="text-2xl font-bold text-gray-700">
-                No Services Available
+              <h2 className="text-3xl font-bold">
+                Explore Our Mentorship Services
               </h2>
 
-              <p className="text-gray-500 mt-2">
-                There are currently no active services
-                in this category.
+              <p className="text-gray-600 mt-3">
+                Choose the type of guidance that matches your
+                learning and career goals.
               </p>
 
             </div>
 
-          ) : (
+            <div className="flex flex-wrap justify-center gap-4">
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-              {filteredServices.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                />
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  onClick={() =>
+                    setActiveCategory(category.id)
+                  }
+                  className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
+                    activeCategory === category.id
+                      ? "bg-blue-600 text-white shadow-lg scale-105"
+                      : "bg-white text-gray-700 hover:bg-gray-100 hover:scale-105"
+                  }`}
+                >
+                  {category.label}
+                </button>
               ))}
 
             </div>
 
-          )}
+          </div>
 
-        </div>
+        </section>
 
-      </section>
+        {/* ======================================
+            SERVICES GRID
+        ====================================== */}
 
-      {/* ====================================== */}
-      {/* WHY CHOOSE US */}
-      {/* ====================================== */}
+        <section className="pb-24">
 
-      <section className="py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-6">
 
-        <div className="max-w-7xl mx-auto px-6">
+            {filteredServices.length === 0 ? (
 
-          <h2 className="text-4xl font-bold text-center mb-12">
-            Why Choose Mentora?
-          </h2>
+              <div className="bg-white rounded-2xl shadow p-12 text-center">
 
-          <div className="grid md:grid-cols-3 gap-8">
+                <FaRocket className="text-5xl text-gray-300 mx-auto mb-5" />
 
-            <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
+                <h2 className="text-2xl font-bold text-gray-700">
+                  No Services Available
+                </h2>
 
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-
-                <FaHandsHelping className="text-3xl text-blue-600" />
+                <p className="text-gray-500 mt-2">
+                  There are currently no active services
+                  in this category.
+                </p>
 
               </div>
 
-              <h3 className="text-xl font-bold mb-3">
-                Expert Mentors
-              </h3>
+            ) : (
 
-              <p className="text-gray-600">
-                Learn from industry experts with years
-                of experience in their respective fields.
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                {filteredServices.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                  />
+                ))}
+
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
+        {/* ======================================
+            WHY CHOOSE US
+        ====================================== */}
+
+        <section className="py-24 bg-white">
+
+          <div className="max-w-7xl mx-auto px-6">
+
+            <div className="text-center mb-12">
+
+              <h2 className="text-4xl font-bold">
+                Why Choose Mentora?
+              </h2>
+
+              <p className="text-gray-600 mt-4 max-w-2xl mx-auto">
+                Get practical guidance and personalized support
+                from experienced mentors.
               </p>
 
             </div>
 
-            <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
+            <div className="grid md:grid-cols-3 gap-8">
 
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
 
-                <FaChartLine className="text-3xl text-purple-600" />
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
 
-              </div>
+                  <FaHandsHelping className="text-3xl text-blue-600" />
 
-              <h3 className="text-xl font-bold mb-3">
-                Personalized Learning
-              </h3>
+                </div>
 
-              <p className="text-gray-600">
-                Custom learning paths tailored to your
-                goals and current skill level.
-              </p>
+                <h3 className="text-xl font-bold mb-3">
+                  Expert Mentors
+                </h3>
 
-            </div>
-
-            <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
-
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-
-                <FaRocket className="text-3xl text-green-600" />
+                <p className="text-gray-600 leading-7">
+                  Learn from experienced professionals with
+                  practical knowledge in their respective fields.
+                </p>
 
               </div>
 
-              <h3 className="text-xl font-bold mb-3">
-                Career Success
-              </h3>
+              <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
 
-              <p className="text-gray-600">
-                Proven track record of helping students
-                achieve their career goals.
-              </p>
+                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+
+                  <FaChartLine className="text-3xl text-purple-600" />
+
+                </div>
+
+                <h3 className="text-xl font-bold mb-3">
+                  Personalized Learning
+                </h3>
+
+                <p className="text-gray-600 leading-7">
+                  Get personalized guidance based on your
+                  learning objectives, skills and career goals.
+                </p>
+
+              </div>
+
+              <div className="text-center p-8 rounded-2xl hover:shadow-xl transition-shadow">
+
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+
+                  <FaRocket className="text-3xl text-green-600" />
+
+                </div>
+
+                <h3 className="text-xl font-bold mb-3">
+                  Career Success
+                </h3>
+
+                <p className="text-gray-600 leading-7">
+                  Build practical skills, prepare for interviews
+                  and move closer to your career goals.
+                </p>
+
+              </div>
 
             </div>
 
           </div>
 
-        </div>
+        </section>
 
-      </section>
+        {/* ======================================
+            CTA
+        ====================================== */}
 
-      {/* ====================================== */}
-      {/* CTA */}
-      {/* ====================================== */}
+        <section className="bg-gradient-to-r from-blue-700 to-purple-700 text-white py-24">
 
-      <section className="bg-gradient-to-r from-blue-700 to-purple-700 text-white py-24">
+          <div className="max-w-5xl mx-auto text-center px-6">
 
-        <div className="max-w-5xl mx-auto text-center px-6">
+            <h2 className="text-5xl font-bold mb-6">
+              Ready to Transform Your Career?
+            </h2>
 
-          <h2 className="text-5xl font-bold mb-6">
-            Ready to Transform Your Career?
-          </h2>
+            <p className="text-xl text-gray-200 mb-10">
+              Connect with experienced mentors and start your
+              personalized learning journey with Mentora.
+            </p>
 
-          <p className="text-xl text-gray-200 mb-10">
-            Join thousands of students who have accelerated
-            their careers with Mentora.
-          </p>
+            <div className="flex justify-center gap-4 flex-wrap">
 
-          <div className="flex justify-center gap-4 flex-wrap">
+              <button
+                onClick={() => navigate("/register")}
+                className="bg-white text-blue-700 px-8 py-4 rounded-xl text-lg font-bold hover:scale-105 transition-transform"
+              >
+                Get Started Now
+              </button>
 
-            <button
-              onClick={() => navigate("/register")}
-              className="bg-white text-blue-700 px-8 py-4 rounded-xl text-lg font-bold hover:scale-105 transition-transform"
-            >
-              Get Started Now
-            </button>
+              <button
+                onClick={() => navigate("/book-mentor")}
+                className="bg-white text-blue-700 px-8 py-4 rounded-xl text-lg font-bold hover:scale-105 transition-transform"
+              >
+                Find Mentor
+              </button>
 
-            <button
-              onClick={() => navigate("/book-mentor")}
-              className="bg-white text-blue-700 px-8 py-4 rounded-xl text-lg font-bold hover:scale-105 transition-transform"
-            >
-              Find Mentor
-            </button>
+            </div>
 
           </div>
 
-        </div>
+        </section>
 
-      </section>
-
-    </div>
+      </main>
+    </>
   );
 }
 
