@@ -678,7 +678,7 @@ function About() {
               />
 
               <h3 className="text-2xl font-bold">
-                Ramon
+                Ramdas Patel
               </h3>
 
               <p className="text-blue-600 font-semibold mt-2">
