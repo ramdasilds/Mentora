@@ -37,7 +37,7 @@ function Navbar() {
             />
 
             <span className="text-xl sm:text-2xl font-bold text-blue-600">
-              Mentora
+              Mentorazone
             </span>
           </Link>
 
