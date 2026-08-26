@@ -202,7 +202,7 @@ function BookingForm() {
 
           currency: "INR",
 
-          name: "Mentora Edtech",
+          name: "Mentorazone",
 
           description: `Booking - ${
             service?.name ||

@@ -411,7 +411,7 @@ function AdminResources() {
             </h1>
 
             <p className="text-gray-500 mt-2">
-              Manage learning resources for Mentora students.
+              Manage learning resources for Mentorazone students.
             </p>
           </div>
 

@@ -2,7 +2,7 @@ const reviews = [
   {
     name: "Aarav",
     review:
-      "Mentora helped me get my first internship. My mentor guided me throughout.",
+      "Mentorazone helped me get my first internship. My mentor guided me throughout.",
   },
   {
     name: "Sneha",
@@ -28,7 +28,7 @@ function Testimonials() {
         </h2>
 
         <p className="text-gray-500 mt-3 sm:mt-5 text-sm sm:text-base md:text-lg">
-          See what students are saying about their Mentora journey.
+          See what students are saying about their Mentorazone journey.
         </p>
 
       </div>

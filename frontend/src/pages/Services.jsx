@@ -26,10 +26,10 @@ function Services() {
   // ==========================================
 
   const pageTitle =
-    "Mentorship Services | Career, Technical & Academic Guidance | Mentora";
+    "Mentorship Services | Career, Technical & Academic Guidance | Mentorazone";
 
   const pageDescription =
-    "Explore Mentora's mentorship services including career guidance, technical mentoring, academic support, interview preparation, project guidance and personalized learning.";
+    "Explore Mentorazone's mentorship services including career guidance, technical mentoring, academic support, interview preparation, project guidance and personalized learning.";
 
   const pageUrl = "https://mentorazone.com/services";
 
@@ -56,9 +56,6 @@ function Services() {
   const loadServices = async () => {
     try {
       const response = await api.get("services/");
-
-      console.log("Services Data:", response.data);
-
       setServices(response.data);
     } catch (error) {
       console.error("Services Error:", error);
@@ -325,7 +322,7 @@ function Services() {
 
         <meta
           property="og:title"
-          content="Mentorship Services | Mentora"
+          content="Mentorship Services | Mentorazone"
         />
 
         <meta
@@ -345,7 +342,7 @@ function Services() {
 
         <meta
           property="og:site_name"
-          content="Mentora"
+          content="Mentorazone"
         />
 
         {/* TWITTER */}
@@ -357,7 +354,7 @@ function Services() {
 
         <meta
           name="twitter:title"
-          content="Mentorship Services | Mentora"
+          content="Mentorship Services | Mentorazone"
         />
 
         <meta
@@ -380,7 +377,7 @@ function Services() {
             </h1>
 
             <p className="text-xl text-gray-200 max-w-3xl mx-auto leading-8">
-              Explore Mentora's academic, career, technical and
+              Explore Mentorazone's academic, career, technical and
               personal mentorship services designed to help students
               build skills, prepare for interviews, complete projects
               and achieve their career goals.
@@ -533,7 +530,7 @@ function Services() {
             <div className="text-center mb-12">
 
               <h2 className="text-4xl font-bold">
-                Why Choose Mentora?
+                Why Choose Mentorazone?
               </h2>
 
               <p className="text-gray-600 mt-4 max-w-2xl mx-auto">
@@ -622,7 +619,7 @@ function Services() {
 
             <p className="text-xl text-gray-200 mb-10">
               Connect with experienced mentors and start your
-              personalized learning journey with Mentora.
+              personalized learning journey with Mentorazone.
             </p>
 
             <div className="flex justify-center gap-4 flex-wrap">

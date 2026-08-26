@@ -8,7 +8,7 @@ function CTA() {
 
         {/* Heading */}
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-          Start Your Journey With Mentora
+          Start Your Journey With Mentorazone
         </h2>
 
         {/* Description */}
@@ -21,7 +21,7 @@ function CTA() {
           to="/register"
           className="inline-block mt-8 sm:mt-10 bg-white text-blue-700 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base hover:bg-blue-50 hover:scale-105 transition duration-300"
         >
-          Join Mentora
+          Join Mentorazone
         </Link>
 
       </div>

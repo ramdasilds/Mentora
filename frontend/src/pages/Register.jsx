@@ -245,11 +245,11 @@ function Register() {
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mt-4">
-              Mentora Registration
+              Mentorazone Registration
             </h2>
 
             <p className="text-gray-500 text-sm mt-2">
-              Start your learning journey with Mentora
+              Start your learning journey with Mentorazone
             </p>
 
           </div>
@@ -497,7 +497,7 @@ function Register() {
           >
             {loading
               ? "Please Wait..."
-              : "Create Mentora Account"}
+              : "Create Mentorazone Account"}
           </button>
 
           {/* =====================================

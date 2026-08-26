@@ -27,21 +27,21 @@ function About() {
       ====================================================== */}
 
       <Helmet>
-        <title>About Mentora | Student Mentorship Platform</title>
+        <title>About Mentorazone | Student Mentorship Platform</title>
 
         <meta
           name="description"
-          content="Learn about Mentora, a student mentorship platform connecting learners with experienced mentors for career guidance, project support, interview preparation, and professional growth."
+          content="Learn about Mentorazone, a student mentorship platform connecting learners with experienced mentors for career guidance, project support, interview preparation, and professional growth."
         />
 
         <meta
           name="keywords"
-          content="about Mentora, student mentorship platform, mentor platform, career guidance, student mentor, mentorship India"
+          content="about Mentorazone, student mentorship platform, mentor platform, career guidance, student mentor, mentorship India"
         />
 
         <meta
           name="author"
-          content="Mentora"
+          content="Mentorazone"
         />
 
         <meta
@@ -56,12 +56,12 @@ function About() {
 
         <meta
           property="og:title"
-          content="About Mentora | Student Mentorship Platform"
+          content="About Mentorazone | Student Mentorship Platform"
         />
 
         <meta
           property="og:description"
-          content="Learn how Mentora helps students connect with experienced mentors and build successful careers."
+          content="Learn how Mentorazone helps students connect with experienced mentors and build successful careers."
         />
 
         <meta
@@ -76,7 +76,7 @@ function About() {
 
         <meta
           property="og:site_name"
-          content="Mentora"
+          content="Mentorazone"
         />
       </Helmet>
 
@@ -108,12 +108,12 @@ function About() {
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight mt-7">
                 About
                 <span className="block text-cyan-200">
-                  Mentora
+                  Mentorazone
                 </span>
               </h1>
 
               <p className="text-lg md:text-xl text-blue-50 leading-8 mt-7 max-w-xl">
-                Mentora is an online mentorship platform that connects students
+                Mentorazone is an online mentorship platform that connects students
                 with experienced mentors to help them build skills, prepare for
                 interviews, complete projects, and achieve career success.
               </p>
@@ -311,20 +311,20 @@ function About() {
               </h2>
 
               <p className="text-gray-600 leading-8 mb-5">
-                Mentora was created with one simple mission: every student
+                Mentorazone was created with one simple mission: every student
                 deserves access to the right mentor.
               </p>
 
               <p className="text-gray-600 leading-8 mb-5">
                 Many students struggle to find proper career guidance,
                 interview preparation, project support, and real industry
-                exposure. Mentora bridges this gap by connecting learners
+                exposure. Mentorazone bridges this gap by connecting learners
                 with verified mentors from different domains.
               </p>
 
               <p className="text-gray-600 leading-8">
                 Whether you're preparing for placements, building projects,
-                improving coding skills, or planning your career, Mentora
+                improving coding skills, or planning your career, Mentorazone
                 helps you learn directly from experts.
               </p>
 
@@ -494,11 +494,11 @@ function About() {
             <div className="text-center mb-14">
 
               <span className="text-blue-600 font-bold uppercase tracking-wider text-sm">
-                Why Mentora
+                Why Mentorazone
               </span>
 
               <h2 className="text-4xl md:text-5xl font-extrabold mt-3">
-                Why Choose Mentora?
+                Why Choose Mentorazone?
               </h2>
 
               <p className="text-gray-600 mt-4 text-lg">
@@ -687,7 +687,7 @@ function About() {
             <div className="text-center mb-14">
 
               <span className="text-blue-600 font-bold uppercase tracking-wider text-sm">
-                The People Behind Mentora
+                The People Behind Mentorazone
               </span>
 
               <h2 className="text-4xl md:text-5xl font-extrabold mt-3">
@@ -734,7 +734,7 @@ function About() {
                     border-blue-100
                     shadow-lg
                   "
-                  alt="Ramdas Patel - Founder of Mentora"
+                  alt="Ramdas Patel - Founder of Mentorazone"
                 />
 
                 <h3 className="text-2xl font-bold">
@@ -746,7 +746,7 @@ function About() {
                 </p>
 
                 <p className="text-gray-500 text-sm mt-4 leading-6">
-                  Building Mentora to help students access practical
+                  Building Mentorazone to help students access practical
                   mentorship and career guidance.
                 </p>
 
@@ -783,7 +783,7 @@ function About() {
                     border-blue-100
                     shadow-lg
                   "
-                  alt="Mentora Industry Expert"
+                  alt="Mentorazone Industry Expert"
                 />
 
                 <h3 className="text-2xl font-bold">
@@ -832,7 +832,7 @@ function About() {
                     border-cyan-100
                     shadow-lg
                   "
-                  alt="Mentora Student Success Team"
+                  alt="Mentorazone Student Success Team"
                 />
 
                 <h3 className="text-2xl font-bold">
@@ -845,7 +845,7 @@ function About() {
 
                 <p className="text-gray-500 text-sm mt-4 leading-6">
                   Dedicated to creating a smooth and valuable experience
-                  for every Mentora student.
+                  for every Mentorazone student.
                 </p>
 
               </div>
@@ -990,7 +990,7 @@ function About() {
                 </h3>
 
                 <p className="text-gray-600 leading-7">
-                  Yes. Mentora uses Razorpay for secure online payments.
+                  Yes. Mentorazone uses Razorpay for secure online payments.
                 </p>
 
               </div>
@@ -1018,7 +1018,7 @@ function About() {
 
                 <p className="text-gray-600 leading-7">
                   Yes. Professionals can register as mentors and share
-                  their expertise with students through Mentora.
+                  their expertise with students through Mentorazone.
                 </p>
 
               </div>

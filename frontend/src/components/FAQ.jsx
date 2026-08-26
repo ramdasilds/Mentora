@@ -35,8 +35,11 @@ function FAQ() {
             Frequently Asked Questions
           </h2>
 
+          
+
+          
           <p className="text-gray-500 mt-4 text-sm sm:text-base">
-            Find answers to common questions about Mentora.
+            Find answers to common questions about Mentorazone.
           </p>
 
         </div>

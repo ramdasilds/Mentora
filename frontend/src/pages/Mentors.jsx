@@ -21,10 +21,10 @@ function Mentors() {
   // =====================================================
 
   useEffect(() => {
-    document.title = "Expert Mentors | Mentora";
+    document.title = "Expert Mentors | Mentorazone";
 
     const description =
-      "Find experienced mentors on Mentora. Learn from verified industry professionals, improve your skills, prepare for interviews, build projects and grow your career.";
+      "Find experienced mentors on Mentorazone. Learn from verified industry professionals, improve your skills, prepare for interviews, build projects and grow your career.";
 
     let metaDescription = document.querySelector(
       'meta[name="description"]'
@@ -55,7 +55,7 @@ function Mentors() {
     );
 
     return () => {
-      document.title = "Mentora | Student Mentorship Platform";
+      document.title = "Mentorazone | Student Mentorship Platform";
     };
   }, []);
 
@@ -113,7 +113,7 @@ function Mentors() {
           </h1>
 
           <p className="text-xl mt-6 text-gray-200 max-w-3xl mx-auto">
-            Find experienced and verified mentors on Mentora.
+            Find experienced and verified mentors on Mentorazone.
             Learn directly from industry professionals, improve your
             skills, prepare for interviews and accelerate your career.
           </p>
@@ -245,8 +245,8 @@ function Mentors() {
                       mentor.profile_image ||
                       "https://via.placeholder.com/500x500?text=Mentora+Mentor"
                     }
-                    alt={`${mentor.name || "Mentora Mentor"} - Expert Mentor`}
-                    title={`${mentor.name || "Mentora Mentor"} - Mentora`}
+                    alt={`${mentor.name || "Mentorazone Mentor"} - Expert Mentor`}
+                    title={`${mentor.name || "Mentorazone Mentor"} - Mentorazone`}
                     loading="lazy"
                     onError={handleImageError}
                     className="w-full h-72 object-cover"
@@ -256,7 +256,7 @@ function Mentors() {
 
                     <h2 className="text-2xl font-bold">
 
-                      {mentor.name || "Mentora Mentor"}
+                      {mentor.name || "Mentorazone Mentor"}
 
                     </h2>
 
@@ -433,7 +433,7 @@ function Mentors() {
 
           <p className="text-xl mt-6 text-gray-200">
             Share your knowledge and help students achieve their
-            dreams by becoming a mentor on Mentora.
+            dreams by becoming a mentor on Mentorazone.
           </p>
 
           <button

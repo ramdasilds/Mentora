@@ -17,7 +17,7 @@ function WhyChoose() {
 
         {/* HEADING */}
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center leading-tight">
-          Why Students Choose Mentora
+          Why Students Choose Mentorazone
         </h2>
 
         {/* REASONS */}

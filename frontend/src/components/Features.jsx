@@ -36,7 +36,7 @@ function Features() {
       <div className="text-center mb-10 sm:mb-12 md:mb-16 px-4">
 
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-          Why Choose Mentora?
+          Why Choose Mentorazone?
         </h2>
 
         <p className="text-gray-500 mt-3 sm:mt-4 max-w-2xl mx-auto text-sm sm:text-base md:text-lg">

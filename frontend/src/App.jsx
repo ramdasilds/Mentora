@@ -18,6 +18,9 @@ import Mentors from "./pages/Mentors";
 import BookMentor from "./pages/BookMentor";
 import MentorProfile from "./pages/MentorProfile";
 import Resources from "./pages/Resources";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
+import RefundPolicy from "./pages/RefundPolicy";
 
 // =========================
 // BOOKING
@@ -115,6 +118,18 @@ function App() {
           path="/resources"
           element={<Resources />}
         />
+
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+
+        <Route
+  path="/terms-conditions"
+  element={<TermsConditions />}
+/>
+
+          <Route
+  path="/refund-policy"
+  element={<RefundPolicy />}
+/>
 
         {/* ================================================= */}
         {/* MENTORS */}

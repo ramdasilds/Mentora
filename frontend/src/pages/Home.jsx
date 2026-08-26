@@ -16,11 +16,11 @@ function Home() {
   return (
     <>
       <Helmet>
-        <title>Mentora | Student Mentorship & Mentor Booking Platform</title>
+        <title>Mentorazone | Student Mentorship & Mentor Booking Platform</title>
 
         <meta
           name="description"
-          content="Mentora helps students connect with experienced mentors, book mentorship sessions, get career guidance, track progress, and access useful learning resources."
+          content="Mentorazone helps students connect with experienced mentors, book mentorship sessions, get career guidance, track progress, and access useful learning resources."
         />
 
         <meta
@@ -35,7 +35,7 @@ function Home() {
 
         <meta
           property="og:title"
-          content="Mentora | Student Mentorship & Mentor Booking Platform"
+          content="Mentorazone | Student Mentorship & Mentor Booking Platform"
         />
 
         <meta

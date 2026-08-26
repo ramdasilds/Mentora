@@ -150,7 +150,7 @@ function MyProfile() {
               <p className="text-gray-600 mt-4 max-w-2xl">
 
                 {user.about ||
-                  "Welcome to your Mentora profile. Manage your personal information and track your learning journey."}
+                  "Welcome to your Mentorazone profile. Manage your personal information and track your learning journey."}
 
               </p>
 

@@ -22,10 +22,10 @@ function Resources() {
   // ==========================================
 
   const pageTitle =
-    "Learning Resources | Programming, Career & Interview Preparation | Mentora";
+    "Learning Resources | Programming, Career & Interview Preparation | Mentorazone";
 
   const pageDescription =
-    "Explore Mentora learning resources for programming, web development, databases, tools, interviews and career preparation. Learn practical skills and grow your career.";
+    "Explore Mentorazone learning resources for programming, web development, databases, tools, interviews and career preparation. Learn practical skills and grow your career.";
 
   const pageUrl = "https://mentorazone.com/resources";
 
@@ -233,7 +233,7 @@ function Resources() {
 
         <meta
           property="og:title"
-          content="Learning Resources | Mentora"
+          content="Learning Resources | Mentorazone"
         />
 
         <meta
@@ -253,7 +253,7 @@ function Resources() {
 
         <meta
           property="og:site_name"
-          content="Mentora"
+          content="Mentorazone"
         />
 
         {/* TWITTER */}
@@ -265,7 +265,7 @@ function Resources() {
 
         <meta
           name="twitter:title"
-          content="Learning Resources | Mentora"
+          content="Learning Resources | Mentorazone"
         />
 
         <meta
@@ -514,7 +514,7 @@ function Resources() {
                         "
                       >
                         {resource.description ||
-                          "Learning resource for Mentora students."}
+                          "Learning resource for Mentorazone students."}
                       </p>
 
                       {/* CATEGORY */}

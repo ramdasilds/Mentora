@@ -29,7 +29,7 @@ function HowItWorks() {
       <div className="text-center px-4">
 
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-          How Mentora Works
+          How Mentorazone Works
         </h2>
 
         <p className="text-gray-500 mt-3 sm:mt-5 text-sm sm:text-base md:text-lg">

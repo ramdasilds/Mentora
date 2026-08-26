@@ -51,7 +51,7 @@ function StudentBookings() {
 
     const message = `Hello ${
       mentorName || "Mentor"
-    }, I have a question about my Mentora booking.`;
+    }, I have a question about my Mentorazone booking.`;
 
     const whatsappUrl =
       `https://wa.me/${cleanPhone}?text=${encodeURIComponent(

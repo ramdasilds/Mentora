@@ -10,7 +10,7 @@ function AboutSection() {
           <div>
 
             <span className="text-blue-600 font-semibold text-sm sm:text-base">
-              ABOUT MENTORA
+              ABOUT MENTORAZONE
             </span>
 
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 sm:mt-4 leading-tight">
@@ -18,7 +18,7 @@ function AboutSection() {
             </h2>
 
             <p className="text-gray-600 mt-6 sm:mt-8 text-base sm:text-lg leading-7 sm:leading-8">
-              Mentora is more than a learning platform.
+              Mentorazone is more than a learning platform.
               We connect students with experienced mentors
               who guide them from college life to career success.
             </p>

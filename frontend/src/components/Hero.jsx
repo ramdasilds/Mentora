@@ -38,7 +38,7 @@ function Hero() {
 
             <p className="mt-6 sm:mt-8 text-base sm:text-lg text-gray-200 leading-7 sm:leading-8 max-w-2xl mx-auto md:mx-0">
 
-              Mentora connects students with verified mentors for
+              Mentorazone connects students with verified mentors for
               career guidance, skill development, interview preparation,
               progress tracking, and continuous support.
 

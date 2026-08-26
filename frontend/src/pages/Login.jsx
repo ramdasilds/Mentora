@@ -310,7 +310,7 @@ function Login() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-                Mentora Login
+                Mentorazone Login
               </h2>
 
               <p className="text-gray-500 text-sm mt-2">

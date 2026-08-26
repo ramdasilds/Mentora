@@ -30,10 +30,10 @@ function Contact() {
 
   useEffect(() => {
     document.title =
-      "Contact Mentora | Student Mentorship & Career Guidance";
+      "Contact Mentorazone | Student Mentorship & Career Guidance";
 
     const description =
-      "Contact Mentora for student mentorship, career guidance, technical support, mentor booking, and learning assistance. Our team is here to help students achieve their career goals.";
+      "Contact Mentorazone for student mentorship, career guidance, technical support, mentor booking, and learning assistance. Our team is here to help students achieve their career goals.";
 
     let metaDescription = document.querySelector(
       'meta[name="description"]'
@@ -190,7 +190,7 @@ function Contact() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Mentora ${text}`}
+      aria-label={`Mentorazone ${text}`}
       className={`${bgColor} text-white px-6 py-4 rounded-xl hover:scale-105 transition-transform duration-300 flex items-center gap-2`}
     >
       <Icon
@@ -219,13 +219,13 @@ function Contact() {
             id="contact-heading"
             className="text-5xl md:text-6xl font-extrabold"
           >
-            Contact Mentora
+            Contact Mentorazone
           </h1>
 
           <p className="text-xl text-gray-200 mt-6 max-w-3xl mx-auto">
             Have questions about student mentorship, career
             guidance, mentor booking, or our learning services?
-            Contact the Mentora team and we will be happy to
+            Contact the Mentorazone team and we will be happy to
             help you.
           </p>
 
@@ -247,7 +247,7 @@ function Contact() {
             id="contact-information"
             className="text-4xl font-bold text-center mb-12"
           >
-            Get in Touch With Mentora
+            Get in Touch With Mentorazone
           </h2>
 
           <div className="grid md:grid-cols-4 gap-8">
@@ -305,7 +305,7 @@ function Contact() {
             </h2>
 
             <p className="text-gray-600 text-center mb-8">
-              Contact Mentora for mentorship, career guidance,
+              Contact Mentorazone for mentorship, career guidance,
               technical support, or any other queries.
             </p>
 
@@ -500,13 +500,13 @@ function Contact() {
             id="our-location"
             className="text-4xl font-bold text-center mb-10"
           >
-            Mentora Location
+            Mentorazone Location
           </h2>
 
           <div className="rounded-3xl overflow-hidden shadow-xl">
 
             <iframe
-              title="Mentora office location in Noida, Uttar Pradesh, India"
+              title="Mentorazone office location in Noida, Uttar Pradesh, India"
               src="https://www.google.com/maps?q=Noida,India&output=embed"
               width="100%"
               height="450"
@@ -536,7 +536,7 @@ function Contact() {
             id="connect-with-us"
             className="text-4xl font-bold mb-10"
           >
-            Connect With Mentora
+            Connect With Mentorazone
           </h2>
 
           <div className="flex justify-center gap-6 flex-wrap">
@@ -597,11 +597,11 @@ function Contact() {
             <article className="bg-gray-100 p-6 rounded-xl hover:shadow-lg transition-shadow">
 
               <h3 className="font-bold text-xl mb-2">
-                How can I book a mentor on Mentora?
+                How can I book a mentor on Mentorazone?
               </h3>
 
               <p className="text-gray-600">
-                Register on Mentora, browse available mentors,
+                Register on Mentorazone, browse available mentors,
                 select a mentor and service, complete the payment,
                 and book your mentorship session.
               </p>
@@ -612,7 +612,7 @@ function Contact() {
             <article className="bg-gray-100 p-6 rounded-xl hover:shadow-lg transition-shadow">
 
               <h3 className="font-bold text-xl mb-2">
-                Can I become a mentor on Mentora?
+                Can I become a mentor on Mentorazone?
               </h3>
 
               <p className="text-gray-600">
@@ -627,11 +627,11 @@ function Contact() {
             <article className="bg-gray-100 p-6 rounded-xl hover:shadow-lg transition-shadow">
 
               <h3 className="font-bold text-xl mb-2">
-                What services does Mentora provide?
+                What services does Mentorazone provide?
               </h3>
 
               <p className="text-gray-600">
-                Mentora provides academic guidance, career
+                Mentorazone provides academic guidance, career
                 mentorship, technical guidance, interview
                 preparation, and personalized student support.
               </p>
@@ -646,7 +646,7 @@ function Contact() {
               </h3>
 
               <p className="text-gray-600">
-                Yes. Online payments for Mentora services are
+                Yes. Online payments for Mentorazone services are
                 securely processed through Razorpay.
               </p>
 
@@ -671,7 +671,7 @@ function Contact() {
           </h2>
 
           <p className="text-xl mt-6">
-            Chat directly with the Mentora support team on WhatsApp.
+            Chat directly with the Mentorazone support team on WhatsApp.
           </p>
 
           <button
@@ -681,7 +681,7 @@ function Contact() {
                 "_blank"
               )
             }
-            aria-label="Chat with Mentora support on WhatsApp"
+            aria-label="Chat with Mentorazone support on WhatsApp"
             className="bg-green-500 hover:bg-green-600 px-8 py-4 rounded-xl mt-10 text-xl font-bold transition-transform hover:scale-105"
           >
             <FaWhatsapp

@@ -269,7 +269,7 @@ function ForgotPassword() {
                 text-sm
                 mt-2
               ">
-                Reset your Mentora account password
+                Reset your Mentorazone account password
               </p>
 
             </div>

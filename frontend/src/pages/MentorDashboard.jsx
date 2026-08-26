@@ -224,7 +224,7 @@ function MentorDashboard() {
 
     const message = `Hello ${
       studentName || "Student"
-    }, I am your Mentora mentor.`;
+    }, I am your Mentorazone mentor.`;
 
     const whatsappUrl =
       `https://wa.me/${cleanPhone}?text=${encodeURIComponent(

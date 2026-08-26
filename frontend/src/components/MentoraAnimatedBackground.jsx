@@ -38,7 +38,7 @@ function MentoraAnimatedBackground() {
       ========================= */}
       <div className="absolute inset-0 flex items-center justify-center">
         <h1 className="text-[15vw] sm:text-[12vw] md:text-[10vw] font-black tracking-[0.15em] text-white/15 select-none">
-          MENTORA
+          MENTORAZONE
         </h1>
       </div>
 
