@@ -5,6 +5,7 @@ import { Routes, Route } from "react-router-dom";
 // =========================
 
 import Layout from "./components/Layout";
+import ScrollTop from "./components/ScrollTop";
 
 // =========================
 // PUBLIC PAGES
@@ -27,7 +28,6 @@ import RefundPolicy from "./pages/RefundPolicy";
 // =========================
 
 import BookingForm from "./pages/BookingForm";
-import MyBookings from "./pages/MyBookings";
 
 // =========================
 // AUTH
@@ -79,310 +79,309 @@ import Chat from "./pages/Chat";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 
-
 function App() {
   return (
-    <Routes>
+    <>
+      {/* Scroll to top whenever route changes */}
+      <ScrollTop />
 
-      {/* ================================================= */}
-      {/* NAVBAR + FOOTER */}
-      {/* ================================================= */}
-
-      <Route element={<Layout />}>
+      
+      <Routes>
 
         {/* ================================================= */}
-        {/* PUBLIC PAGES */}
+        {/* NAVBAR + FOOTER */}
         {/* ================================================= */}
 
-        <Route
-          path="/"
-          element={<Home />}
-        />
+        <Route element={<Layout />}>
 
-        <Route
-          path="/about"
-          element={<About />}
-        />
+          {/* ================================================= */}
+          {/* PUBLIC PAGES */}
+          {/* ================================================= */}
 
-        <Route
-          path="/contact"
-          element={<Contact />}
-        />
+          <Route path="/" element={<Home />} />
 
-        <Route
-          path="/services"
-          element={<Services />}
-        />
+          <Route path="/about" element={<About />} />
 
-        <Route
-          path="/resources"
-          element={<Resources />}
-        />
+          <Route path="/contact" element={<Contact />} />
 
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/services" element={<Services />} />
 
-        <Route
-  path="/terms-conditions"
-  element={<TermsConditions />}
-/>
+          <Route path="/resources" element={<Resources />} />
 
           <Route
-  path="/refund-policy"
-  element={<RefundPolicy />}
-/>
+            path="/privacy-policy"
+            element={<PrivacyPolicy />}
+          />
+
+          <Route
+            path="/terms-conditions"
+            element={<TermsConditions />}
+          />
+
+          <Route
+            path="/refund-policy"
+            element={<RefundPolicy />}
+          />
+
+          {/* ================================================= */}
+          {/* MENTORS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/mentors"
+            element={<Mentors />}
+          />
+
+          <Route
+            path="/book-mentor"
+            element={<BookMentor />}
+          />
+
+          <Route
+            path="/mentor/:id"
+            element={<MentorProfile />}
+          />
+
+          {/* ================================================= */}
+          {/* BOOKING */}
+          {/* ================================================= */}
+
+          <Route
+            path="/booking"
+            element={
+              <ProtectedRoute allowedRoles={["student"]}>
+                <BookMentor />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/booking/:id"
+            element={
+              <ProtectedRoute allowedRoles={["student"]}>
+                <BookingForm />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* SETTINGS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN DASHBOARD */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin-dashboard"
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN STUDENTS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/students"
+            element={
+              <AdminRoute>
+                <AdminStudents />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN MENTORS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/mentors"
+            element={
+              <AdminRoute>
+                <AdminMentors />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN SERVICES */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/services"
+            element={
+              <AdminRoute>
+                <AdminServices />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN BOOKINGS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/bookings"
+            element={
+              <AdminRoute>
+                <AdminBookings />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN RESOURCES */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/resources"
+            element={
+              <AdminRoute>
+                <AdminResources />
+              </AdminRoute>
+            }
+          />
+
+          {/* ================================================= */}
+          {/* ADMIN PAYMENTS */}
+          {/* ================================================= */}
+
+          <Route
+            path="/admin/payments"
+            element={
+              <AdminRoute>
+                <AdminPayments />
+              </AdminRoute>
+            }
+          />
+
+        </Route>
 
         {/* ================================================= */}
-        {/* MENTORS */}
+        {/* AUTH */}
         {/* ================================================= */}
 
         <Route
-          path="/mentors"
-          element={<Mentors />}
+          path="/login"
+          element={<Login />}
         />
 
         <Route
-          path="/book-mentor"
-          element={<BookMentor />}
+          path="/register"
+          element={<Register />}
         />
 
         <Route
-          path="/mentor/:id"
-          element={<MentorProfile />}
+          path="/forgot-password"
+          element={<ForgotPassword />}
         />
 
         {/* ================================================= */}
-        {/* BOOKING */}
+        {/* STUDENT DASHBOARD */}
         {/* ================================================= */}
 
         <Route
-          path="/booking"
+          path="/student-dashboard"
           element={
             <ProtectedRoute allowedRoles={["student"]}>
-              <BookMentor />
+              <StudentDashboard />
             </ProtectedRoute>
           }
         />
 
+        {/* ================================================= */}
+        {/* MENTOR DASHBOARD */}
+        {/* ================================================= */}
+
         <Route
-          path="/booking/:id"
+          path="/mentor-dashboard"
           element={
-            <ProtectedRoute allowedRoles={["student"]}>
-              <BookingForm />
+            <ProtectedRoute allowedRoles={["mentor"]}>
+              <MentorDashboard />
             </ProtectedRoute>
           }
         />
 
         {/* ================================================= */}
-        {/* SETTINGS */}
+        {/* STUDENT PROFILE */}
         {/* ================================================= */}
 
         <Route
-          path="/settings"
+          path="/profile"
+          element={
+            <ProtectedRoute allowedRoles={["student"]}>
+              <MyProfile />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ================================================= */}
+        {/* STUDENT PROGRESS */}
+        {/* ================================================= */}
+
+        <Route
+          path="/progress"
+          element={
+            <ProtectedRoute allowedRoles={["student"]}>
+              <Progress />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ================================================= */}
+        {/* STUDENT BOOKINGS */}
+        {/* ================================================= */}
+
+        <Route
+          path="/my-bookings"
+          element={
+            <ProtectedRoute allowedRoles={["student"]}>
+              <StudentBookings />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ================================================= */}
+        {/* CHAT */}
+        {/* ================================================= */}
+
+        <Route
+          path="/chat/:bookingId"
           element={
             <ProtectedRoute>
-              <Settings />
+              <Chat />
             </ProtectedRoute>
           }
         />
 
         {/* ================================================= */}
-        {/* ADMIN DASHBOARD */}
+        {/* REVIEW */}
         {/* ================================================= */}
 
         <Route
-          path="/admin-dashboard"
+          path="/review/:bookingId"
           element={
-            <AdminRoute>
-              <AdminDashboard />
-            </AdminRoute>
+            <ProtectedRoute allowedRoles={["student"]}>
+              <ReviewForm />
+            </ProtectedRoute>
           }
         />
 
-        {/* ================================================= */}
-        {/* ADMIN STUDENTS */}
-        {/* ================================================= */}
-
-        <Route
-          path="/admin/students"
-          element={
-            <AdminRoute>
-              <AdminStudents />
-            </AdminRoute>
-          }
-        />
-        <Route
-  path="/forgot-password"
-  element={<ForgotPassword />}
-/>
-
-        {/* ================================================= */}
-        {/* ADMIN MENTORS */}
-        {/* ================================================= */}
-
-        <Route
-          path="/admin/mentors"
-          element={
-            <AdminRoute>
-              <AdminMentors />
-            </AdminRoute>
-          }
-        />
-
-        {/* ================================================= */}
-        {/* ADMIN SERVICES */}
-        {/* ================================================= */}
-
-        <Route
-          path="/admin/services"
-          element={
-            <AdminRoute>
-              <AdminServices />
-            </AdminRoute>
-          }
-        />
-
-        {/* ================================================= */}
-        {/* ADMIN BOOKINGS */}
-        {/* ================================================= */}
-
-        <Route
-          path="/admin/bookings"
-          element={
-            <AdminRoute>
-              <AdminBookings />
-            </AdminRoute>
-          }
-        />
-        <Route
-  path="/admin/resources"
-  element={
-    <AdminRoute>
-      <AdminResources />
-    </AdminRoute>
-  }
-/>
-
-        {/* ================================================= */}
-        {/* ADMIN PAYMENTS */}
-        {/* ================================================= */}
-
-        <Route
-          path="/admin/payments"
-          element={
-            <AdminRoute>
-              <AdminPayments />
-            </AdminRoute>
-          }
-        />
-
-      </Route>
-
-      {/* ================================================= */}
-      {/* AUTH PAGES */}
-      {/* ================================================= */}
-
-      <Route
-        path="/login"
-        element={<Login />}
-      />
-
-      <Route
-        path="/register"
-        element={<Register />}
-      />
-
-      {/* ================================================= */}
-      {/* STUDENT DASHBOARD */}
-      {/* ================================================= */}
-
-      <Route
-        path="/student-dashboard"
-        element={
-          <ProtectedRoute allowedRoles={["student"]}>
-            <StudentDashboard />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* MENTOR DASHBOARD */}
-      {/* ================================================= */}
-
-      <Route
-        path="/mentor-dashboard"
-        element={
-          <ProtectedRoute allowedRoles={["mentor"]}>
-            <MentorDashboard />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* STUDENT PROFILE */}
-      {/* ================================================= */}
-
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute allowedRoles={["student"]}>
-            <MyProfile />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* STUDENT PROGRESS */}
-      {/* ================================================= */}
-
-      <Route
-        path="/progress"
-        element={
-          <ProtectedRoute allowedRoles={["student"]}>
-            <Progress />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* STUDENT MY BOOKINGS */}
-      {/* ================================================= */}
-
-      <Route
-        path="/my-bookings"
-        element={
-          <ProtectedRoute allowedRoles={["student"]}>
-            <StudentBookings />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* CHAT */}
-      {/* ================================================= */}
-
-      <Route
-        path="/chat/:bookingId"
-        element={
-          <ProtectedRoute>
-            <Chat />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ================================================= */}
-      {/* REVIEW */}
-      {/* ================================================= */}
-
-      <Route
-        path="/review/:bookingId"
-        element={
-          <ProtectedRoute allowedRoles={["student"]}>
-            <ReviewForm />
-          </ProtectedRoute>
-        }
-      />
-
-    </Routes>
+      </Routes>
+    </>
   );
 }
 
