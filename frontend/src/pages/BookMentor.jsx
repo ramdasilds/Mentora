@@ -11,16 +11,26 @@ import {
 
 function BookMentor() {
   const navigate = useNavigate();
-
   const [searchParams] = useSearchParams();
 
-  // Profile page se mentor id
+  // ==========================================
+  // URL PARAMETERS
+  // ==========================================
+
+  const serviceFromUrl = searchParams.get("service");
   const mentorFromProfile = searchParams.get("mentor");
+
+  // ==========================================
+  // STATE
+  // ==========================================
 
   const [mentors, setMentors] = useState([]);
   const [services, setServices] = useState([]);
 
-  const [selectedService, setSelectedService] = useState("");
+  // Service URL se automatically select hoga
+  const [selectedService, setSelectedService] = useState(
+    serviceFromUrl ? String(serviceFromUrl) : ""
+  );
 
   const [selectedMentor, setSelectedMentor] = useState(
     mentorFromProfile ? String(mentorFromProfile) : ""
@@ -30,7 +40,7 @@ function BookMentor() {
   const [error, setError] = useState("");
 
   // ==========================================
-  // LOAD SERVICES + MENTORS
+  // LOAD DATA
   // ==========================================
 
   useEffect(() => {
@@ -48,58 +58,66 @@ function BookMentor() {
 
       const serviceResponse = await api.get("services/");
 
-      console.log(
-        "Services:",
-        serviceResponse.data
-      );
+      console.log("Services:", serviceResponse.data);
 
       setServices(serviceResponse.data);
+
+      // ======================================
+      // VERIFY SERVICE FROM URL
+      // ======================================
+
+      if (serviceFromUrl) {
+        const serviceExists = serviceResponse.data.some(
+          (service) =>
+            String(service.id) === String(serviceFromUrl)
+        );
+
+        if (serviceExists) {
+          setSelectedService(String(serviceFromUrl));
+        } else {
+          console.warn(
+            "Service not found:",
+            serviceFromUrl
+          );
+
+          setSelectedService("");
+        }
+      }
 
       // ======================================
       // LOAD MENTORS
       // ======================================
 
-      const mentorResponse = await api.get(
-        "mentors/"
+      const mentorResponse = await api.get("mentors/");
+
+      console.log("Mentors:", mentorResponse.data);
+
+      const mentorsWithRating = await Promise.all(
+        mentorResponse.data.map(async (mentor) => {
+          try {
+            const ratingRes = await api.get(
+              `reviews/rating/${mentor.id}/`
+            );
+
+            return {
+              ...mentor,
+              average: ratingRes.data.average || 0,
+              total: ratingRes.data.total || 0,
+            };
+          } catch (err) {
+            return {
+              ...mentor,
+              average: 0,
+              total: 0,
+            };
+          }
+        })
       );
-
-      console.log(
-        "Mentors:",
-        mentorResponse.data
-      );
-
-      const mentorsWithRating =
-        await Promise.all(
-          mentorResponse.data.map(
-            async (mentor) => {
-              try {
-                const ratingRes =
-                  await api.get(
-                    `reviews/rating/${mentor.id}/`
-                  );
-
-                return {
-                  ...mentor,
-                  average:
-                    ratingRes.data.average || 0,
-                  total:
-                    ratingRes.data.total || 0,
-                };
-              } catch (err) {
-                return {
-                  ...mentor,
-                  average: 0,
-                  total: 0,
-                };
-              }
-            }
-          )
-        );
 
       setMentors(mentorsWithRating);
 
       // ======================================
-      // PROFILE SE AAYA MENTOR
+      // MENTOR FROM PROFILE
       // ======================================
 
       if (mentorFromProfile) {
@@ -119,8 +137,7 @@ function BookMentor() {
     } catch (err) {
       console.error(
         "Error loading data:",
-        err.response?.data ||
-          err.message
+        err.response?.data || err.message
       );
 
       setError(
@@ -140,31 +157,53 @@ function BookMentor() {
   };
 
   // ==========================================
+  // SELECT SERVICE
+  // ==========================================
+
+  const handleSelectService = (serviceId) => {
+    setSelectedService(String(serviceId));
+
+    // URL bhi update kar do
+    navigate(`/book-mentor?service=${serviceId}`, {
+      replace: true,
+    });
+  };
+
+  // ==========================================
   // SELECT MENTOR
   // ==========================================
 
   const handleSelectMentor = (mentorId) => {
-    setSelectedMentor(
-      String(mentorId)
-    );
+    if (!selectedService) {
+      alert("⚠️ Please select a service first.");
+      return;
+    }
+
+    setSelectedMentor(String(mentorId));
   };
 
   // ==========================================
-  // BOOK MENTOR
+  // BOOK NOW
   // ==========================================
 
   const handleBookNow = (mentorId) => {
     // Service check
     if (!selectedService) {
-      alert(
-        "⚠️ Please select a service first."
-      );
+      alert("⚠️ Please select a service first.");
+      return;
+    }
+
+    // Mentor check
+    if (
+      !selectedMentor ||
+      String(selectedMentor) !== String(mentorId)
+    ) {
+      alert("⚠️ Please select this mentor first.");
       return;
     }
 
     // Login check
-    const token =
-      localStorage.getItem("access");
+    const token = localStorage.getItem("access");
 
     if (!token) {
       navigate("/login", {
@@ -178,7 +217,10 @@ function BookMentor() {
       return;
     }
 
-    // Mentor + Service
+    // ======================================
+    // GO TO BOOKING PAGE
+    // ======================================
+
     navigate(
       `/booking/${mentorId}?service=${selectedService}`
     );
@@ -238,22 +280,24 @@ function BookMentor() {
   }
 
   // ==========================================
-  // SELECTED DATA
+  // SELECTED SERVICE
   // ==========================================
 
-  const selectedServiceData =
-    services.find(
-      (service) =>
-        String(service.id) ===
-        String(selectedService)
-    );
+  const selectedServiceData = services.find(
+    (service) =>
+      String(service.id) ===
+      String(selectedService)
+  );
 
-  const selectedMentorData =
-    mentors.find(
-      (mentor) =>
-        String(mentor.id) ===
-        String(selectedMentor)
-    );
+  // ==========================================
+  // SELECTED MENTOR
+  // ==========================================
+
+  const selectedMentorData = mentors.find(
+    (mentor) =>
+      String(mentor.id) ===
+      String(selectedMentor)
+  );
 
   // ==========================================
   // PAGE
@@ -273,13 +317,13 @@ function BookMentor() {
         </h1>
 
         <p className="text-gray-600 text-lg">
-          Select a service first, then choose your mentor.
+          Choose your mentor and continue with your booking.
         </p>
 
       </div>
 
       {/* =====================================
-          STEP 1 - SELECT SERVICE
+          STEP 1 - SERVICE
       ===================================== */}
 
       <section className="mb-14">
@@ -291,108 +335,149 @@ function BookMentor() {
           </div>
 
           <div>
-
             <h2 className="text-2xl font-bold">
-              Select a Service
+              Selected Service
             </h2>
 
             <p className="text-gray-500">
-              Choose what you want help with.
+              Your selected mentorship service.
             </p>
-
           </div>
 
         </div>
 
-        {/* SERVICES */}
+        {/* =====================================
+            SERVICE SELECTED FROM SERVICES PAGE
+        ===================================== */}
 
-        {services.length === 0 ? (
+        {selectedServiceData ? (
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
+          <div className="bg-green-50 border-2 border-green-300 rounded-2xl p-6">
 
-            <p className="text-yellow-700">
-              No services available right now.
-            </p>
+            <div className="flex items-center justify-between flex-wrap gap-4">
+
+              <div>
+
+                <div className="flex items-center gap-2">
+
+                  <FaCheckCircle className="text-green-600 text-xl" />
+
+                  <span className="text-green-700 font-semibold">
+                    Service Selected
+                  </span>
+
+                </div>
+
+                <h3 className="text-2xl font-bold text-gray-800 mt-3">
+                  {selectedServiceData.name}
+                </h3>
+
+                <p className="text-gray-600 mt-2">
+                  {selectedServiceData.description}
+                </p>
+
+                <div className="flex gap-4 mt-4 flex-wrap">
+
+                  <span className="bg-white px-4 py-2 rounded-lg font-semibold text-blue-600">
+                    ₹{selectedServiceData.price}
+                  </span>
+
+                  <span className="bg-white px-4 py-2 rounded-lg text-gray-600">
+                    {selectedServiceData.duration} minutes
+                  </span>
+
+                  <span className="bg-white px-4 py-2 rounded-lg text-gray-600 capitalize">
+                    {selectedServiceData.category}
+                  </span>
+
+                </div>
+
+              </div>
+
+              {/* CHANGE SERVICE */}
+
+              <button
+                onClick={() => setSelectedService("")}
+                className="bg-gray-700 hover:bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold"
+              >
+                Change Service
+              </button>
+
+            </div>
 
           </div>
 
         ) : (
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          /* =====================================
+             NO SERVICE SELECTED
+          ===================================== */
 
-            {services.map((service) => {
+          <div>
 
-              const isSelected =
-                String(selectedService) ===
-                String(service.id);
+            <div className="bg-orange-50 border border-orange-200 rounded-xl p-5 mb-6">
 
-              return (
-                <button
-                  key={service.id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedService(
-                      String(service.id)
-                    )
-                  }
-                  className={`text-left bg-white rounded-2xl p-6 border-2 transition-all duration-300 ${
-                    isSelected
-                      ? "border-blue-600 shadow-xl bg-blue-50"
-                      : "border-gray-200 hover:border-blue-300 hover:shadow-lg"
-                  }`}
-                >
+              <p className="text-orange-700 font-semibold">
+                ⚠️ No service selected.
+              </p>
 
-                  <div className="flex justify-between items-start">
+              <p className="text-orange-600 text-sm mt-1">
+                Please select a service before choosing a mentor.
+              </p>
+
+            </div>
+
+            {/* SERVICE LIST */}
+
+            {services.length > 0 && (
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {services.map((service) => (
+
+                  <button
+                    key={service.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectService(service.id)
+                    }
+                    className="text-left bg-white rounded-2xl p-6 border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition"
+                  >
 
                     <h3 className="text-xl font-bold">
                       {service.name}
                     </h3>
 
-                    {isSelected && (
-                      <FaCheckCircle className="text-blue-600 text-2xl" />
-                    )}
-
-                  </div>
-
-                  <span className="inline-block mt-3 bg-gray-100 px-3 py-1 rounded-full text-sm capitalize">
-                    {service.category}
-                  </span>
-
-                  <p className="text-gray-600 mt-4">
-                    {service.description}
-                  </p>
-
-                  <div className="flex justify-between items-center mt-5">
-
-                    <span className="text-blue-600 font-bold text-xl">
-                      ₹{service.price}
+                    <span className="inline-block mt-3 bg-gray-100 px-3 py-1 rounded-full text-sm capitalize">
+                      {service.category}
                     </span>
 
-                    <span className="text-gray-500 text-sm">
-                      {service.duration} minutes
-                    </span>
+                    <p className="text-gray-600 mt-4">
+                      {service.description}
+                    </p>
 
-                  </div>
+                    <div className="flex justify-between items-center mt-5">
 
-                </button>
-              );
-            })}
+                      <span className="text-blue-600 font-bold text-xl">
+                        ₹{service.price}
+                      </span>
 
-          </div>
-        )}
+                      <span className="text-gray-500 text-sm">
+                        {service.duration} minutes
+                      </span>
 
-        {/* SELECTED SERVICE */}
+                    </div>
 
-        {selectedServiceData && (
-          <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-4">
+                    <div className="mt-4 text-blue-600 font-semibold">
+                      Select Service →
+                    </div>
 
-            <p className="text-green-700 font-semibold">
-              ✅ Service Selected
-            </p>
+                  </button>
 
-            <p className="text-green-800 mt-1">
-              {selectedServiceData.name}
-            </p>
+                ))}
+
+              </div>
+            )}
 
           </div>
         )}
@@ -428,6 +513,7 @@ function BookMentor() {
         {/* SERVICE WARNING */}
 
         {!selectedService && (
+
           <div className="bg-orange-50 border border-orange-200 rounded-xl p-5 mb-8">
 
             <p className="text-orange-700 font-semibold">
@@ -435,15 +521,17 @@ function BookMentor() {
             </p>
 
             <p className="text-orange-600 text-sm mt-1">
-              After selecting a service, you can book an available mentor.
+              Select a service above to enable mentor selection.
             </p>
 
           </div>
+
         )}
 
-        {/* PROFILE SE AAYA MENTOR */}
+        {/* SELECTED MENTOR */}
 
-        {selectedMentorData && (
+        {selectedMentorData && selectedService && (
+
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-8">
 
             <p className="text-purple-700 font-semibold">
@@ -455,9 +543,12 @@ function BookMentor() {
             </p>
 
           </div>
+
         )}
 
-        {/* NO MENTORS */}
+        {/* =====================================
+            NO MENTORS
+        ===================================== */}
 
         {mentors.length === 0 ? (
 
@@ -480,6 +571,7 @@ function BookMentor() {
                 String(mentor.id);
 
               return (
+
                 <div
                   key={mentor.id}
                   className={`bg-white rounded-2xl shadow-lg p-6 hover:shadow-2xl transition border-2 ${
@@ -586,9 +678,11 @@ function BookMentor() {
                         : "bg-purple-600 hover:bg-purple-700 text-white"
                     }`}
                   >
+
                     {isMentorSelected
                       ? "✓ Mentor Selected"
                       : "Select Mentor"}
+
                   </button>
 
                   {/* BOOK NOW */}
@@ -610,18 +704,22 @@ function BookMentor() {
                         : "bg-gray-300 text-gray-500 cursor-not-allowed"
                     }`}
                   >
+
                     {selectedService &&
                     String(selectedMentor) ===
                       String(mentor.id)
                       ? "Book Now"
                       : "Select Mentor First"}
+
                   </button>
 
                 </div>
+
               );
             })}
 
           </div>
+
         )}
 
       </section>

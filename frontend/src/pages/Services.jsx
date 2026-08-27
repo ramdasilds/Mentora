@@ -85,7 +85,7 @@ function Services() {
       return;
     }
 
-    navigate(`/booking/1?service=${service.id}`);
+    navigate(`/book-mentor?service=${service.id}`);
   };
 
   // ==========================================
