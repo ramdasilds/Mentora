@@ -588,10 +588,21 @@ function BookMentor() {
                     {mentor.profile_image ? (
 
                       <img
-                        src={mentor.profile_image}
-                        alt={mentor.name}
-                        className="w-28 h-28 rounded-full object-cover border-4 border-blue-100"
-                      />
+  src={
+    mentor.profile_image?.startsWith("http")
+      ? mentor.profile_image
+      : `${import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")}${
+          mentor.profile_image?.startsWith("/")
+            ? mentor.profile_image
+            : `/${mentor.profile_image}`
+        }`
+  }
+  alt={mentor.name || "Mentor"}
+  className="w-28 h-28 rounded-full object-cover border-4 border-blue-100"
+  onError={(e) => {
+    e.currentTarget.style.display = "none";
+  }}
+/>
 
                     ) : (
 
