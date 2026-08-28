@@ -26,9 +26,7 @@ function BookingForm() {
 
   const [mentor, setMentor] = useState(null);
   const [service, setService] = useState(null);
-  const [serviceId, setServiceId] = useState(
-    queryServiceId || ""
-  );
+  const [serviceId, setServiceId] = useState(queryServiceId || "");
 
   // ==========================================
   // CHECK LOGIN + LOAD DETAILS
@@ -74,9 +72,7 @@ function BookingForm() {
       setMentorLoading(true);
 
       // Load mentor
-      const mentorResponse = await api.get(
-        `mentors/${id}/`
-      );
+      const mentorResponse = await api.get(`mentors/${id}/`);
 
       setMentor(mentorResponse.data);
 
@@ -90,18 +86,11 @@ function BookingForm() {
         setServiceId(queryServiceId);
       }
     } catch (error) {
-      console.error(
-        "Booking Details Error:",
-        error
-      );
+      console.error("Booking Details Error:", error);
 
-      console.log(
-        error.response?.data
-      );
+      console.log("Backend:", error.response?.data);
 
-      alert(
-        "Failed to load booking details."
-      );
+      alert("Failed to load booking details.");
     } finally {
       setMentorLoading(false);
     }
@@ -133,6 +122,12 @@ function BookingForm() {
       return;
     }
 
+    if (!formData.date || !formData.time || !formData.message) {
+      alert("Please complete all booking details.");
+
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -156,24 +151,31 @@ function BookingForm() {
         bookingResponse.data
       );
 
+      const bookingId = bookingResponse.data.id;
+
       // ========================================
-      // PAYMENT
+      // CREATE RAZORPAY ORDER
       // ========================================
 
       try {
-        const amount = Number(
-          service?.price ||
-            mentor?.hourly_fee ||
-            500
-        );
+        /*
+         * IMPORTANT:
+         * Amount frontend se nahi bhej rahe.
+         *
+         * Backend booking ke attached service se
+         * actual price calculate karega.
+         */
 
         const orderResponse = await api.post(
           "payments/create-order/",
           {
-            booking_id:
-              bookingResponse.data.id,
-            amount: amount,
+            booking_id: bookingId,
           }
+        );
+
+        console.log(
+          "Razorpay Order Created:",
+          orderResponse.data
         );
 
         // ======================================
@@ -182,7 +184,7 @@ function BookingForm() {
 
         if (!window.Razorpay) {
           alert(
-            "Booking created successfully, but Razorpay is not loaded."
+            "Booking created successfully, but Razorpay is not loaded. Please try again."
           );
 
           navigate("/my-bookings");
@@ -197,29 +199,34 @@ function BookingForm() {
         const options = {
           key: orderResponse.data.key,
 
-          amount:
-            orderResponse.data.amount,
+          amount: orderResponse.data.amount,
 
           currency: "INR",
 
           name: "Mentorazone",
 
           description: `Booking - ${
-            service?.name ||
-            "Mentorship Session"
+            service?.name || "Mentorship Session"
           }`,
 
-          order_id:
-            orderResponse.data.order_id,
+          order_id: orderResponse.data.order_id,
+
+          // ====================================
+          // PAYMENT SUCCESS
+          // ====================================
 
           handler: async function (response) {
             try {
               console.log(
-                "Payment Response:",
+                "Razorpay Payment Response:",
                 response
               );
 
-              await api.post(
+              // ==================================
+              // VERIFY PAYMENT WITH BACKEND
+              // ==================================
+
+              const verifyResponse = await api.post(
                 "payments/verify-payment/",
                 {
                   order_id:
@@ -233,6 +240,15 @@ function BookingForm() {
                 }
               );
 
+              console.log(
+                "Payment Verification:",
+                verifyResponse.data
+              );
+
+              // ==================================
+              // SUCCESS
+              // ==================================
+
               alert(
                 "Payment Successful! Booking confirmed."
               );
@@ -245,30 +261,109 @@ function BookingForm() {
                 verifyError
               );
 
+              console.log(
+                "Verification Backend:",
+                verifyError.response?.data
+              );
+
+              /*
+               * Payment may have been completed at Razorpay,
+               * but backend verification failed.
+               *
+               * DO NOT mark booking as accepted from frontend.
+               */
+
               alert(
                 "Payment received but verification failed. Please contact support."
               );
             }
           },
 
+          // ====================================
+          // PAYMENT WINDOW CLOSED
+          // ====================================
+
+          modal: {
+            ondismiss: function () {
+              console.log(
+                "Razorpay payment window closed."
+              );
+
+              alert(
+                "Payment was cancelled. Your booking is still pending."
+              );
+
+              setLoading(false);
+            },
+          },
+
+          // ====================================
+          // PREFILL USER DETAILS
+          // ====================================
+
           prefill: {
             name:
-              user?.first_name ||
-              user?.username ||
-              "",
+              user?.first_name
+                ? `${user.first_name} ${
+                    user.last_name || ""
+                  }`.trim()
+                : user?.username || "",
 
-            email:
-              user?.email ||
-              "",
+            email: user?.email || "",
           },
+
+          // ====================================
+          // RAZORPAY NOTES
+          // ====================================
+
+          notes: {
+            booking_id: String(bookingId),
+            platform: "Mentorazone",
+          },
+
+          // ====================================
+          // THEME
+          // ====================================
 
           theme: {
             color: "#2563eb",
           },
         };
 
+        // ======================================
+        // CREATE RAZORPAY INSTANCE
+        // ======================================
+
         const razorpay =
           new window.Razorpay(options);
+
+        // ======================================
+        // PAYMENT FAILED
+        // ======================================
+
+        razorpay.on(
+          "payment.failed",
+          function (response) {
+            console.error(
+              "Razorpay Payment Failed:",
+              response
+            );
+
+            const errorDescription =
+              response?.error?.description;
+
+            alert(
+              errorDescription ||
+                "Payment failed. Your booking is still pending."
+            );
+
+            setLoading(false);
+          }
+        );
+
+        // ======================================
+        // OPEN RAZORPAY
+        // ======================================
 
         razorpay.open();
 
@@ -279,11 +374,19 @@ function BookingForm() {
         );
 
         console.log(
+          "Payment Backend:",
           paymentError.response?.data
         );
 
+        /*
+         * Booking was created but Razorpay order
+         * could not be created.
+         *
+         * Booking remains pending.
+         */
+
         alert(
-          "Booking created successfully, but payment could not be started."
+          "Booking created successfully, but payment could not be started. Please try again from My Bookings."
         );
 
         navigate("/my-bookings");
@@ -305,7 +408,10 @@ function BookingForm() {
         error.response?.data
       );
 
+      // ========================================
       // TOKEN EXPIRED
+      // ========================================
+
       if (error.response?.status === 401) {
         localStorage.removeItem("access");
         localStorage.removeItem("refresh");
@@ -326,6 +432,10 @@ function BookingForm() {
 
         return;
       }
+
+      // ========================================
+      // BOOKING ERROR
+      // ========================================
 
       alert(
         error.response?.data?.detail ||

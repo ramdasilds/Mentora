@@ -16,6 +16,10 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import founderImage from "../assets/Ramdas_image.jpeg";
+import narendraImage from "../assets/narendra_team.jpeg";
+import saurabhImage from "../assets/saurabh_team.jpeg";
+import ayushImage from "../assets/ayush_team.jpeg";
+import shivdasImage from "../assets/shivdas_team.jpeg";
 
 function About() {
   const navigate = useNavigate();
@@ -682,180 +686,284 @@ function About() {
 
         <section className="py-20 md:py-24 bg-white">
 
-          <div className="max-w-7xl mx-auto px-6">
+  <div className="max-w-7xl mx-auto px-6">
 
-            <div className="text-center mb-14">
+    <div className="text-center mb-14">
 
-              <span className="text-blue-600 font-bold uppercase tracking-wider text-sm">
-                The People Behind Mentorazone
-              </span>
+      <span className="text-blue-600 font-bold uppercase tracking-wider text-sm">
+        The People Behind Mentorazone
+      </span>
 
-              <h2 className="text-4xl md:text-5xl font-extrabold mt-3">
-                Meet Our Team
-              </h2>
+      <h2 className="text-4xl md:text-5xl font-extrabold mt-3">
+        Meet Our Team
+      </h2>
 
-              <p className="text-gray-600 mt-4">
-                Passionate people building the future of mentorship.
-              </p>
+      <p className="text-gray-600 mt-4">
+        Passionate people building the future of mentorship.
+      </p>
 
-            </div>
-
-
-            <div className="grid md:grid-cols-3 gap-8">
+    </div>
 
 
-              {/* =================================================
-                  FOUNDER
-              ================================================== */}
+    {/* TEAM MEMBERS */}
 
-              <div className="
-                bg-white
-                rounded-3xl
-                shadow-lg
-                p-8
-                text-center
-                border
-                border-gray-100
-                hover:-translate-y-2
-                transition
-                duration-300
-              ">
-
-                <img
-                  src={founderImage}
-                  className="
-                    w-36
-                    h-36
-                    rounded-full
-                    mx-auto
-                    mb-6
-                    object-cover
-                    border-4
-                    border-blue-100
-                    shadow-lg
-                  "
-                  alt="Ramdas Patel - Founder of Mentorazone"
-                />
-
-                <h3 className="text-2xl font-bold">
-                  Ramdas Patel
-                </h3>
-
-                <p className="text-blue-600 font-semibold mt-2">
-                  Founder & Full Stack Developer
-                </p>
-
-                <p className="text-gray-500 text-sm mt-4 leading-6">
-                  Building Mentorazone to help students access practical
-                  mentorship and career guidance.
-                </p>
-
-              </div>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
 
-              {/* =================================================
-                  MENTOR TEAM
-              ================================================== */}
+      {/* =================================================
+          RAMDAS PATEL
+      ================================================== */}
 
-              <div className="
-                bg-white
-                rounded-3xl
-                shadow-lg
-                p-8
-                text-center
-                border
-                border-gray-100
-                hover:-translate-y-2
-                transition
-                duration-300
-              ">
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-lg
+          p-8
+          text-center
+          border
+          border-gray-100
+          hover:-translate-y-2
+          hover:shadow-xl
+          transition
+          duration-300
+        "
+      >
 
-                <img
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500&q=80"
-                  className="
-                    w-36
-                    h-36
-                    rounded-full
-                    mx-auto
-                    mb-6
-                    object-cover
-                    border-4
-                    border-blue-100
-                    shadow-lg
-                  "
-                  alt="Mentorazone Industry Expert"
-                />
+        <img
+          src={founderImage}
+          className="
+            w-36
+            h-36
+            rounded-full
+            mx-auto
+            mb-6
+            object-cover
+            object-top
+            border-4
+            border-blue-100
+            shadow-lg
+          "
+          alt="Ramdas Patel - Founder of Mentorazone"
+        />
 
-                <h3 className="text-2xl font-bold">
-                  Mentor Team
-                </h3>
+        <h3 className="text-2xl font-bold">
+          Ramdas Patel
+        </h3>
 
-                <p className="text-blue-600 font-semibold mt-2">
-                  Industry Experts
-                </p>
+        <p className="text-blue-600 font-semibold mt-2">
+          Founder & Full Stack Developer
+        </p>
 
-                <p className="text-gray-500 text-sm mt-4 leading-6">
-                  Experienced professionals helping students grow their
-                  technical and professional skills.
-                </p>
+        <p className="text-gray-500 text-sm mt-4 leading-6">
+          Building Mentorazone to help students access practical
+          mentorship and career guidance.
+        </p>
 
-              </div>
+      </div>
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-lg
+          p-8
+          text-center
+          border
+          border-gray-100
+          hover:-translate-y-2
+          hover:shadow-xl
+          transition
+          duration-300
+        "
+      >
+
+        <img
+          src={narendraImage}
+          className="
+            w-36
+            h-36
+            rounded-full
+            mx-auto
+            mb-6
+            object-cover
+            object-top
+            border-4
+            border-blue-100
+            shadow-lg
+          "
+          alt="Narendra - Environment, Forest & Climate Change Department"
+        />
+
+        <h3 className="text-2xl font-bold">
+          SI Narendra Patel
+        </h3>
+
+        <p className="text-blue-600 font-semibold mt-2">
+                  Environment, Forest & Climate Change Department
+        </p>
+
+        <p className="text-gray-500 text-sm mt-4 leading-6">
+         Dedicated law enforcement Sub-Inspector mentoring aspirants in competitive exam preparation, physical training, and disciplined career building.
+        </p>
+
+      </div>  
+      {/* =================================================
+          SAURABH SHARMA
+      ================================================== */}
+
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-lg
+          p-8
+          text-center
+          border
+          border-gray-100
+          hover:-translate-y-2
+          hover:shadow-xl
+          transition
+          duration-300
+        "
+      >
+
+        <img
+          src={saurabhImage}
+          className="
+            w-36
+            h-36
+            rounded-full
+            mx-auto
+            mb-6
+            object-cover
+            object-top
+            border-4
+            border-blue-100
+            shadow-lg
+          "
+          alt="Saurabh Sharma - Web Developer"
+        />
+
+        <h3 className="text-2xl font-bold">
+          Saurabh Sharma
+        </h3>
+
+        <p className="text-blue-600 font-semibold mt-2">
+          Web Developer
+        </p>
+
+        <p className="text-gray-500 text-sm mt-4 leading-6">
+          Contributing to the development of Mentorazone and
+          creating a better digital experience for students.
+        </p>
+
+      </div>
 
 
-              {/* =================================================
-                  STUDENT SUCCESS TEAM
-              ================================================== */}
+      {/* =================================================
+          AYUSH
+      ================================================== */}
 
-              <div className="
-                bg-white
-                rounded-3xl
-                shadow-lg
-                p-8
-                text-center
-                border
-                border-gray-100
-                hover:-translate-y-2
-                transition
-                duration-300
-              ">
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-lg
+          p-8
+          text-center
+          border
+          border-gray-100
+          hover:-translate-y-2
+          hover:shadow-xl
+          transition
+          duration-300
+        "
+      >
 
-                <img
-                  src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=500&q=80"
-                  className="
-                    w-36
-                    h-36
-                    rounded-full
-                    mx-auto
-                    mb-6
-                    object-cover
-                    border-4
-                    border-cyan-100
-                    shadow-lg
-                  "
-                  alt="Mentorazone Student Success Team"
-                />
+        <img
+          src={ayushImage}
+          className="
+            w-36
+            h-36
+            rounded-full
+            mx-auto
+            mb-6
+            object-cover
+            border-4
+            border-cyan-100
+            shadow-lg
+          "
+          alt="Ayush - Full Stack Developer"
+        />
 
-                <h3 className="text-2xl font-bold">
-                  Student Success
-                </h3>
+        <h3 className="text-2xl font-bold">
+          Ayush Saini
+        </h3>
 
-                <p className="text-blue-600 font-semibold mt-2">
-                  Support Team
-                </p>
+        <p className="text-blue-600 font-semibold mt-2">
+          Full Stack Developer
+        </p>
 
-                <p className="text-gray-500 text-sm mt-4 leading-6">
-                  Dedicated to creating a smooth and valuable experience
-                  for every Mentorazone student.
-                </p>
+        <p className="text-gray-500 text-sm mt-4 leading-6">
+          Working on full stack development and helping build
+          scalable and user-friendly solutions for Mentorazone.
+        </p>
 
-              </div>
+      </div>
 
-            </div>
 
-          </div>
+      {/* =================================================
+          SHIVDAS
+      ================================================== */}
 
-        </section>
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-lg
+          p-8
+          text-center
+          border
+          border-gray-100
+          hover:-translate-y-2
+          hover:shadow-xl
+          transition
+          duration-300
+        "
+      >
 
+        <img
+          src={shivdasImage}
+          className="
+            w-36
+            h-36
+            rounded-full
+            mx-auto
+            mb-6
+            object-cover
+            object-top
+            border-4
+            border-green-100
+            shadow-lg
+          "
+          alt="Shivdas - Athletics"
+        />
+
+        <h3 className="text-2xl font-bold">
+          Shivdas Patel
+        </h3>
+
+        <p className="text-blue-600 font-semibold mt-2">
+          Sports & Athletics
+        </p>
+
+        <p className="text-gray-500 text-sm mt-4 leading-6">
+          Dedicated sports mentor guiding athletes in physical training, mental toughness, discipline, and competitive athletic success.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
 
         {/* =====================================================
             CORE VALUES

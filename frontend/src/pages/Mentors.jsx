@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import RamdasImage from "../assets/Ramdas_image.jpeg";
 
 import {
   FaSearch,
@@ -15,6 +16,7 @@ function Mentors() {
 
   const [mentors, setMentors] = useState([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
   // =====================================================
   // SEO
@@ -36,9 +38,11 @@ function Mentors() {
       document.head.appendChild(metaDescription);
     }
 
-    metaDescription.setAttribute("content", description);
+    metaDescription.setAttribute(
+      "content",
+      description
+    );
 
-    // Canonical URL
     let canonical = document.querySelector(
       'link[rel="canonical"]'
     );
@@ -55,7 +59,8 @@ function Mentors() {
     );
 
     return () => {
-      document.title = "Mentorazone | Student Mentorship Platform";
+      document.title =
+        "Mentorazone | Student Mentorship Platform";
     };
   }, []);
 
@@ -71,10 +76,94 @@ function Mentors() {
     try {
       const res = await api.get("mentors/");
 
-      setMentors(Array.isArray(res.data) ? res.data : []);
+      let mentorData = res.data;
+
+      // DRF pagination support
+      if (res.data?.results) {
+        mentorData = res.data.results;
+      }
+
+      if (!Array.isArray(mentorData)) {
+        mentorData = [];
+      }
+
+      // =================================================
+      // RAMDAS IMAGE FIX
+      // =================================================
+
+      mentorData = mentorData.map((mentor) => {
+        const mentorName = (
+          mentor.name || ""
+        )
+          .trim()
+          .toLowerCase();
+
+        if (mentorName === "ramdas patel") {
+          return {
+            ...mentor,
+            profile_image:
+              mentor.profile_image || RamdasImage,
+          };
+        }
+
+        return mentor;
+      });
+
+      // =================================================
+      // IF RAMDAS IS NOT YET IN DATABASE
+      // SHOW HIM FOR NOW
+      // =================================================
+
+      const ramdasExists = mentorData.some(
+        (mentor) =>
+          (mentor.name || "")
+            .trim()
+            .toLowerCase() === "ramdas patel"
+      );
+
+      if (!ramdasExists) {
+        mentorData.unshift({
+          id: "ramdas-default",
+          name: "Ramdas Patel",
+          expertise: "Python Fullstack Developer",
+          experience: 0,
+          college: "",
+          hourly_fee: 0,
+          about:
+            "Helping students learn Python, Django, React and full-stack development with practical project-based guidance.",
+          profile_image: RamdasImage,
+          isDefault: true,
+        });
+      }
+
+      setMentors(mentorData);
+
     } catch (err) {
-      console.log("Failed to load mentors:", err);
-      setMentors([]);
+      console.log(
+        "Failed to load mentors:",
+        err.response?.data || err
+      );
+
+      // =================================================
+      // FALLBACK RAMDAS
+      // =================================================
+
+      setMentors([
+        {
+          id: "ramdas-default",
+          name: "Ramdas Patel",
+          expertise: "Python Fullstack Developer",
+          experience: 0,
+          college: "",
+          hourly_fee: 0,
+          about:
+            "Helping students learn Python, Django, React and full-stack development with practical project-based guidance.",
+          profile_image: RamdasImage,
+          isDefault: true,
+        },
+      ]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -82,20 +171,89 @@ function Mentors() {
   // SEARCH
   // =====================================================
 
-  const filteredMentors = mentors.filter((mentor) =>
-    (mentor.name || "")
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const filteredMentors = mentors.filter((mentor) => {
+    const searchText = search.toLowerCase();
+
+    return (
+      (mentor.name || "")
+        .toLowerCase()
+        .includes(searchText) ||
+      (mentor.expertise || "")
+        .toLowerCase()
+        .includes(searchText) ||
+      (mentor.college || "")
+        .toLowerCase()
+        .includes(searchText)
+    );
+  });
 
   // =====================================================
   // IMAGE FALLBACK
   // =====================================================
 
-  const handleImageError = (e) => {
+  const handleImageError = (e, mentor) => {
+    const mentorName = (
+      mentor?.name || ""
+    )
+      .trim()
+      .toLowerCase();
+
+    // Ramdas -> always use his image
+    if (mentorName === "ramdas patel") {
+      e.currentTarget.src = RamdasImage;
+      return;
+    }
+
     e.currentTarget.src =
       "https://via.placeholder.com/500x500?text=Mentora+Mentor";
   };
+
+  // =====================================================
+  // VIEW PROFILE
+  // =====================================================
+
+  const handleViewProfile = (mentor) => {
+    // Temporary Ramdas profile
+    if (mentor.isDefault) {
+      navigate("/register");
+      return;
+    }
+
+    navigate(`/mentor/${mentor.id}`);
+  };
+
+  // =====================================================
+  // LOADING
+  // =====================================================
+
+  if (loading) {
+    return (
+      <div className="bg-gray-50 min-h-screen">
+
+        <section className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 text-white">
+
+          <div className="max-w-7xl mx-auto px-6 py-24 text-center">
+
+            <h1 className="text-5xl md:text-6xl font-bold">
+              Meet Our Expert Mentors
+            </h1>
+
+            <p className="text-xl mt-6 text-gray-200 max-w-3xl mx-auto">
+              Find experienced and verified mentors on
+              Mentorazone.
+            </p>
+
+            <div className="flex justify-center mt-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-white"></div>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -113,9 +271,10 @@ function Mentors() {
           </h1>
 
           <p className="text-xl mt-6 text-gray-200 max-w-3xl mx-auto">
-            Find experienced and verified mentors on Mentorazone.
-            Learn directly from industry professionals, improve your
-            skills, prepare for interviews and accelerate your career.
+            Find experienced and verified mentors on
+            Mentorazone. Learn directly from industry
+            professionals, improve your skills, prepare for
+            interviews and accelerate your career.
           </p>
 
           <div className="relative max-w-2xl mx-auto mt-12">
@@ -126,7 +285,9 @@ function Mentors() {
               type="text"
               placeholder="Search Mentor..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
               aria-label="Search mentors"
               className="w-full pl-14 pr-6 py-5 rounded-2xl text-gray-800 text-lg shadow-lg outline-none focus:ring-4 focus:ring-blue-300"
             />
@@ -136,7 +297,6 @@ function Mentors() {
         </div>
 
       </section>
-
 
       {/* =====================================================
           STATS
@@ -149,51 +309,39 @@ function Mentors() {
           <div className="grid md:grid-cols-4 gap-8">
 
             <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-
               <h2 className="text-5xl font-bold text-blue-700">
-                50+
+                {mentors.length}+
               </h2>
-
               <p className="mt-3 text-gray-600">
                 Expert Mentors
               </p>
-
             </div>
 
             <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-
               <h2 className="text-5xl font-bold text-green-600">
                 1000+
               </h2>
-
               <p className="mt-3 text-gray-600">
                 Sessions Completed
               </p>
-
             </div>
 
             <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-
               <h2 className="text-5xl font-bold text-purple-600">
                 500+
               </h2>
-
               <p className="mt-3 text-gray-600">
                 Students
               </p>
-
             </div>
 
             <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-
               <h2 className="text-5xl font-bold text-yellow-500">
                 4.9★
               </h2>
-
               <p className="mt-3 text-gray-600">
                 Average Rating
               </p>
-
             </div>
 
           </div>
@@ -201,7 +349,6 @@ function Mentors() {
         </div>
 
       </section>
-
 
       {/* =====================================================
           MENTOR CARDS
@@ -231,95 +378,136 @@ function Mentors() {
 
             <div className="grid md:grid-cols-3 gap-8">
 
-              {filteredMentors.map((mentor) => (
+              {filteredMentors.map((mentor) => {
 
-                <article
-                  key={mentor.id}
-                  className="bg-white rounded-3xl shadow-xl overflow-hidden hover:-translate-y-2 transition duration-300"
-                >
+                const isRamdas =
+                  (mentor.name || "")
+                    .trim()
+                    .toLowerCase() ===
+                  "ramdas patel";
 
-                  {/* Mentor Image */}
+                // ==========================================
+                // IMAGE
+                // ==========================================
 
-                  <img
-                    src={
-                      mentor.profile_image ||
-                      "https://via.placeholder.com/500x500?text=Mentora+Mentor"
-                    }
-                    alt={`${mentor.name || "Mentorazone Mentor"} - Expert Mentor`}
-                    title={`${mentor.name || "Mentorazone Mentor"} - Mentorazone`}
-                    loading="lazy"
-                    onError={handleImageError}
-                    className="w-full h-72 object-cover"
-                  />
+                const mentorImage = isRamdas
+                  ? RamdasImage
+                  : mentor.profile_image ||
+                    "https://via.placeholder.com/500x500?text=Mentora+Mentor";
 
-                  <div className="p-7">
+                return (
+                  <article
+                    key={mentor.id}
+                    className="bg-white rounded-3xl shadow-xl overflow-hidden hover:-translate-y-2 transition duration-300"
+                  >
 
-                    <h2 className="text-2xl font-bold">
+                    {/* ======================================
+                        MENTOR IMAGE
+                    ====================================== */}
 
-                      {mentor.name || "Mentorazone Mentor"}
+                    <img
+                      src={mentorImage}
+                      alt={`${mentor.name || "Mentorazone Mentor"} - Expert Mentor`}
+                      title={`${mentor.name || "Mentorazone Mentor"} - Mentorazone`}
+                      loading="lazy"
+                      onError={(e) =>
+                        handleImageError(
+                          e,
+                          mentor
+                        )
+                      }
+                      className="w-full h-72 object-cover"
+                    />
 
-                    </h2>
+                    <div className="p-7">
 
-                    <p className="text-blue-600 font-semibold mt-2">
+                      {/* NAME */}
 
-                      {mentor.expertise || "Professional Mentor"}
+                      <h2 className="text-2xl font-bold">
 
-                    </p>
+                        {mentor.name ||
+                          "Mentorazone Mentor"}
 
-                    <div className="mt-5 space-y-3">
+                      </h2>
 
-                      <p className="flex items-center gap-3">
+                      {/* EXPERTISE */}
 
-                        <FaUserGraduate className="text-blue-600" />
+                      <p className="text-blue-600 font-semibold mt-2">
 
-                        {mentor.college || "Experienced Professional"}
-
-                      </p>
-
-                      <p className="flex items-center gap-3">
-
-                        <FaBookOpen className="text-green-600" />
-
-                        {mentor.experience || 0} Years Experience
-
-                      </p>
-
-                      <p className="flex items-center gap-3">
-
-                        <FaRupeeSign className="text-purple-600" />
-
-                        ₹ {mentor.hourly_fee || 0} / Session
-
-                      </p>
-
-                      <p className="flex items-center gap-3">
-
-                        <FaStar className="text-yellow-500" />
-
-                        4.9 (120 Reviews)
+                        {mentor.expertise ||
+                          "Professional Mentor"}
 
                       </p>
+
+                      <div className="mt-5 space-y-3">
+
+                        {/* COLLEGE */}
+
+                        <p className="flex items-center gap-3">
+
+                          <FaUserGraduate className="text-blue-600" />
+
+                          {mentor.college ||
+                            "Experienced Professional"}
+
+                        </p>
+
+                        {/* EXPERIENCE */}
+
+                        <p className="flex items-center gap-3">
+
+                          <FaBookOpen className="text-green-600" />
+
+                          {mentor.experience || 0} Years
+                          Experience
+
+                        </p>
+
+                        {/* FEE */}
+
+                        <p className="flex items-center gap-3">
+
+                          <FaRupeeSign className="text-purple-600" />
+
+                          ₹ {mentor.hourly_fee || 0} /
+                          Session
+
+                        </p>
+
+                        {/* RATING */}
+
+                        <p className="flex items-center gap-3">
+
+                          <FaStar className="text-yellow-500" />
+
+                          4.9 (120 Reviews)
+
+                        </p>
+
+                      </div>
+
+                      {/* BUTTON */}
+
+                      <div className="flex gap-4 mt-8">
+
+                        <button
+                          onClick={() =>
+                            handleViewProfile(
+                              mentor
+                            )
+                          }
+                          className="w-full bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-xl transition"
+                        >
+                          View Profile
+                        </button>
+
+                      </div>
 
                     </div>
 
-                    <div className="flex gap-4 mt-8">
-
-                      <button
-                        onClick={() =>
-                          navigate(`/mentor/${mentor.id}`)
-                        }
-                        className="w-full bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-xl transition"
-                      >
-                        View Profile
-                      </button>
-
-                    </div>
-
-                  </div>
-
-                </article>
-
-              ))}
+                  </article>
+                );
+              })}
 
             </div>
 
@@ -328,7 +516,6 @@ function Mentors() {
         </div>
 
       </section>
-
 
       {/* =====================================================
           WHY CHOOSE OUR MENTORS
@@ -355,8 +542,8 @@ function Mentors() {
               </h3>
 
               <p className="text-gray-600">
-                Learn from carefully verified professionals and
-                experienced mentors.
+                Learn from carefully verified professionals
+                and experienced mentors.
               </p>
 
             </div>
@@ -372,8 +559,8 @@ function Mentors() {
               </h3>
 
               <p className="text-gray-600">
-                Get practical guidance from mentors working in
-                different industries and companies.
+                Get practical guidance from mentors working
+                in different industries and companies.
               </p>
 
             </div>
@@ -389,8 +576,8 @@ function Mentors() {
               </h3>
 
               <p className="text-gray-600">
-                Learn from mentors through successful mentorship
-                sessions and valuable reviews.
+                Learn from mentors through successful
+                mentorship sessions and valuable reviews.
               </p>
 
             </div>
@@ -406,8 +593,8 @@ function Mentors() {
               </h3>
 
               <p className="text-gray-600">
-                Build skills, crack interviews and accelerate your
-                career with expert guidance.
+                Build skills, crack interviews and accelerate
+                your career with expert guidance.
               </p>
 
             </div>
@@ -417,7 +604,6 @@ function Mentors() {
         </div>
 
       </section>
-
 
       {/* =====================================================
           BECOME MENTOR
@@ -432,12 +618,14 @@ function Mentors() {
           </h2>
 
           <p className="text-xl mt-6 text-gray-200">
-            Share your knowledge and help students achieve their
-            dreams by becoming a mentor on Mentorazone.
+            Share your knowledge and help students achieve
+            their dreams by becoming a mentor on Mentorazone.
           </p>
 
           <button
-            onClick={() => navigate("/register")}
+            onClick={() =>
+              navigate("/register")
+            }
             className="bg-white text-blue-700 font-bold px-10 py-4 rounded-xl mt-10 hover:scale-105 transition"
           >
             Become a Mentor
@@ -446,7 +634,6 @@ function Mentors() {
         </div>
 
       </section>
-
 
       {/* =====================================================
           FINAL CTA
@@ -463,14 +650,16 @@ function Mentors() {
             </h2>
 
             <p className="text-xl mt-6 text-gray-200">
-              Connect with expert mentors and start your learning
-              journey today.
+              Connect with expert mentors and start your
+              learning journey today.
             </p>
 
             <div className="flex flex-wrap justify-center gap-5 mt-10">
 
               <button
-                onClick={() => navigate("/book-mentor")}
+                onClick={() =>
+                  navigate("/book-mentor")
+                }
                 className="bg-white text-blue-700 font-bold px-8 py-4 rounded-xl hover:scale-105 transition"
               >
                 Find Mentor
