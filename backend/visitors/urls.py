@@ -1,0 +1,12 @@
+from django.urls import path
+
+from .views import VisitorCountView
+
+
+urlpatterns = [
+    path(
+        "count/",
+        VisitorCountView.as_view(),
+        name="visitor-count",
+    ),
+]

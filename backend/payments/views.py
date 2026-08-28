@@ -2,6 +2,7 @@ import razorpay
 
 from django.conf import settings
 from django.db import transaction
+from decimal import Decimal
 
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -72,7 +73,7 @@ class CreateOrderView(APIView):
                 )
 
             # RUPEES -> PAISE
-            amount = int(float(service_price) * 100)
+            amount = int(Decimal(str(service_price)) * Decimal("100"))
 
             if amount <= 0:
                 return Response(
@@ -337,7 +338,7 @@ class AdminPaymentListView(APIView):
 
             if payment.status == "Paid":
                 paid_count += 1
-                total_revenue += float(payment.amount)
+                total_revenue += Decimal(str(payment.amount))
 
             elif payment.status == "Created":
                 created_count += 1
@@ -377,7 +378,7 @@ class AdminPaymentListView(APIView):
                     else "N/A"
                 ),
 
-                "amount": float(payment.amount),
+                "amount": str(payment.amount),
 
                 "currency": payment.currency,
 
@@ -407,7 +408,7 @@ class AdminPaymentListView(APIView):
 
             "refunded_payments": refunded_count,
 
-            "total_revenue": total_revenue,
+            "total_revenue": str(total_revenue),
 
             "payments": payments_data,
 

@@ -53,6 +53,7 @@ urlpatterns = [
     # Chat
     path("api/chat/", include("chat.urls")),
 
+    path("api/visitors/", include("visitors.urls")),
     # JWT Authentication
     path(
         "api/token/",
