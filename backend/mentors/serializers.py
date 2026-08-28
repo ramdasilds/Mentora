@@ -19,6 +19,8 @@ class MentorSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    profile_image = serializers.SerializerMethodField()
+
     class Meta:
         model = Mentor
 
@@ -35,3 +37,20 @@ class MentorSerializer(serializers.ModelSerializer):
             "available",
             "profile_image",
         ]
+
+    def get_profile_image(self, obj):
+        """
+        Return complete production URL for mentor profile image.
+        """
+
+        if not obj.profile_image:
+            return None
+
+        request = self.context.get("request")
+
+        if request:
+            return request.build_absolute_uri(
+                obj.profile_image.url
+            )
+
+        return obj.profile_image.url
