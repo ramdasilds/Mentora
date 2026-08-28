@@ -1,7 +1,17 @@
 import axios from "axios";
 
+// ==========================================
+// API BASE URL
+// ==========================================
+
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://mentora-backend-rl2k.onrender.com/api/";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_URL.endsWith("/")
+    ? API_URL
+    : `${API_URL}/`,
 });
 
 // ==========================================
@@ -14,6 +24,7 @@ api.interceptors.request.use(
     const access = localStorage.getItem("access");
 
     if (access) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${access}`;
     }
 
@@ -26,7 +37,7 @@ api.interceptors.request.use(
 
 // ==========================================
 // RESPONSE INTERCEPTOR
-// 401 -> Refresh Access Token
+// 401 → Refresh Access Token
 // ==========================================
 
 api.interceptors.response.use(
@@ -40,13 +51,16 @@ api.interceptors.response.use(
     if (
       error.response?.status === 401 &&
       !originalRequest?._retry &&
-      !originalRequest?.url?.includes("/token/refresh/")
+      !originalRequest?.url?.includes("token/refresh/")
     ) {
       originalRequest._retry = true;
 
       const refresh = localStorage.getItem("refresh");
 
-      // No refresh token
+      // ==========================================
+      // NO REFRESH TOKEN
+      // ==========================================
+
       if (!refresh) {
         localStorage.removeItem("access");
         localStorage.removeItem("refresh");
@@ -57,9 +71,13 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // ==========================================
+      // REFRESH ACCESS TOKEN
+      // ==========================================
+
       try {
         const response = await axios.post(
-          `${import.meta.env.VITE_API_URL}token/refresh/`,
+          `${API_URL}token/refresh/`,
           {
             refresh: refresh,
           }
@@ -70,8 +88,9 @@ api.interceptors.response.use(
         // Save new access token
         localStorage.setItem("access", newAccess);
 
-        // Add new token to original request
-        originalRequest.headers = originalRequest.headers || {};
+        // Update original request
+        originalRequest.headers =
+          originalRequest.headers || {};
 
         originalRequest.headers.Authorization =
           `Bearer ${newAccess}`;
