@@ -9,25 +9,67 @@ import {
   FaCheckCircle,
 } from "react-icons/fa";
 
+// =========================================================
+// BACKEND URL
+// =========================================================
+
+const BACKEND_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://mentora-backend-rl2k.onrender.com/api/"
+).replace(/\/api\/?$/, "");
+
+// =========================================================
+// IMAGE URL HELPER
+// =========================================================
+
+const getImageUrl = (image) => {
+  if (!image) return "";
+
+  // Agar backend full URL bhej raha hai
+  if (
+    image.startsWith("http://") ||
+    image.startsWith("https://")
+  ) {
+    try {
+      const url = new URL(image);
+
+      // Localhost / 127.0.0.1 URL ko Render URL mein convert karo
+      if (
+        url.hostname === "127.0.0.1" ||
+        url.hostname === "localhost"
+      ) {
+        return `${BACKEND_URL}${url.pathname}${url.search}`;
+      }
+
+      return image;
+    } catch {
+      return image;
+    }
+  }
+
+  // Relative URL:
+  // /media/mentors/image.jpeg
+  return `${BACKEND_URL}/${image.replace(/^\/+/, "")}`;
+};
+
 function BookMentor() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // ==========================================
+  // =========================================================
   // URL PARAMETERS
-  // ==========================================
+  // =========================================================
 
   const serviceFromUrl = searchParams.get("service");
   const mentorFromProfile = searchParams.get("mentor");
 
-  // ==========================================
+  // =========================================================
   // STATE
-  // ==========================================
+  // =========================================================
 
   const [mentors, setMentors] = useState([]);
   const [services, setServices] = useState([]);
 
-  // Service URL se automatically select hoga
   const [selectedService, setSelectedService] = useState(
     serviceFromUrl ? String(serviceFromUrl) : ""
   );
@@ -39,9 +81,9 @@ function BookMentor() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // ==========================================
+  // =========================================================
   // LOAD DATA
-  // ==========================================
+  // =========================================================
 
   useEffect(() => {
     loadData();
@@ -52,9 +94,9 @@ function BookMentor() {
       setLoading(true);
       setError("");
 
-      // ======================================
-      // LOAD SERVICES
-      // ======================================
+      // =====================================================
+      // SERVICES
+      // =====================================================
 
       const serviceResponse = await api.get("services/");
 
@@ -62,9 +104,9 @@ function BookMentor() {
 
       setServices(serviceResponse.data);
 
-      // ======================================
-      // VERIFY SERVICE FROM URL
-      // ======================================
+      // =====================================================
+      // VERIFY SERVICE
+      // =====================================================
 
       if (serviceFromUrl) {
         const serviceExists = serviceResponse.data.some(
@@ -75,18 +117,13 @@ function BookMentor() {
         if (serviceExists) {
           setSelectedService(String(serviceFromUrl));
         } else {
-          console.warn(
-            "Service not found:",
-            serviceFromUrl
-          );
-
           setSelectedService("");
         }
       }
 
-      // ======================================
-      // LOAD MENTORS
-      // ======================================
+      // =====================================================
+      // MENTORS
+      // =====================================================
 
       const mentorResponse = await api.get("mentors/");
 
@@ -94,31 +131,48 @@ function BookMentor() {
 
       const mentorsWithRating = await Promise.all(
         mentorResponse.data.map(async (mentor) => {
+          let average = 0;
+          let total = 0;
+
           try {
             const ratingRes = await api.get(
               `reviews/rating/${mentor.id}/`
             );
 
-            return {
-              ...mentor,
-              average: ratingRes.data.average || 0,
-              total: ratingRes.data.total || 0,
-            };
-          } catch (err) {
-            return {
-              ...mentor,
-              average: 0,
-              total: 0,
-            };
+            average = ratingRes.data.average || 0;
+            total = ratingRes.data.total || 0;
+          } catch (ratingError) {
+            console.warn(
+              "Rating unavailable:",
+              mentor.id
+            );
           }
+
+          return {
+            ...mentor,
+
+            // IMPORTANT:
+            // Production-safe image URL
+            imageUrl: getImageUrl(
+              mentor.profile_image
+            ),
+
+            average,
+            total,
+          };
         })
+      );
+
+      console.log(
+        "Mentors with images:",
+        mentorsWithRating
       );
 
       setMentors(mentorsWithRating);
 
-      // ======================================
+      // =====================================================
       // MENTOR FROM PROFILE
-      // ======================================
+      // =====================================================
 
       if (mentorFromProfile) {
         const mentorExists =
@@ -148,30 +202,32 @@ function BookMentor() {
     }
   };
 
-  // ==========================================
+  // =========================================================
   // VIEW PROFILE
-  // ==========================================
+  // =========================================================
 
   const handleViewProfile = (mentorId) => {
     navigate(`/mentor/${mentorId}`);
   };
 
-  // ==========================================
+  // =========================================================
   // SELECT SERVICE
-  // ==========================================
+  // =========================================================
 
   const handleSelectService = (serviceId) => {
     setSelectedService(String(serviceId));
 
-    // URL bhi update kar do
-    navigate(`/book-mentor?service=${serviceId}`, {
-      replace: true,
-    });
+    navigate(
+      `/book-mentor?service=${serviceId}`,
+      {
+        replace: true,
+      }
+    );
   };
 
-  // ==========================================
+  // =========================================================
   // SELECT MENTOR
-  // ==========================================
+  // =========================================================
 
   const handleSelectMentor = (mentorId) => {
     if (!selectedService) {
@@ -182,18 +238,16 @@ function BookMentor() {
     setSelectedMentor(String(mentorId));
   };
 
-  // ==========================================
+  // =========================================================
   // BOOK NOW
-  // ==========================================
+  // =========================================================
 
   const handleBookNow = (mentorId) => {
-    // Service check
     if (!selectedService) {
       alert("⚠️ Please select a service first.");
       return;
     }
 
-    // Mentor check
     if (
       !selectedMentor ||
       String(selectedMentor) !== String(mentorId)
@@ -202,14 +256,13 @@ function BookMentor() {
       return;
     }
 
-    // Login check
     const token = localStorage.getItem("access");
 
     if (!token) {
       navigate("/login", {
         state: {
           fromBooking: true,
-          mentorId: mentorId,
+          mentorId,
           serviceId: selectedService,
         },
       });
@@ -217,26 +270,22 @@ function BookMentor() {
       return;
     }
 
-    // ======================================
-    // GO TO BOOKING PAGE
-    // ======================================
-
     navigate(
       `/booking/${mentorId}?service=${selectedService}`
     );
   };
 
-  // ==========================================
+  // =========================================================
   // RETRY
-  // ==========================================
+  // =========================================================
 
   const handleRetry = () => {
     loadData();
   };
 
-  // ==========================================
+  // =========================================================
   // LOADING
-  // ==========================================
+  // =========================================================
 
   if (loading) {
     return (
@@ -254,15 +303,14 @@ function BookMentor() {
     );
   }
 
-  // ==========================================
+  // =========================================================
   // ERROR
-  // ==========================================
+  // =========================================================
 
   if (error) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center">
-
           <p className="text-red-600 text-lg mb-4">
             {error}
           </p>
@@ -273,15 +321,14 @@ function BookMentor() {
           >
             🔄 Try Again
           </button>
-
         </div>
       </div>
     );
   }
 
-  // ==========================================
+  // =========================================================
   // SELECTED SERVICE
-  // ==========================================
+  // =========================================================
 
   const selectedServiceData = services.find(
     (service) =>
@@ -289,9 +336,9 @@ function BookMentor() {
       String(selectedService)
   );
 
-  // ==========================================
+  // =========================================================
   // SELECTED MENTOR
-  // ==========================================
+  // =========================================================
 
   const selectedMentorData = mentors.find(
     (mentor) =>
@@ -299,16 +346,16 @@ function BookMentor() {
       String(selectedMentor)
   );
 
-  // ==========================================
+  // =========================================================
   // PAGE
-  // ==========================================
+  // =========================================================
 
   return (
     <div className="max-w-7xl mx-auto py-10 px-4">
 
-      {/* =====================================
+      {/* =====================================================
           HEADER
-      ===================================== */}
+      ===================================================== */}
 
       <div className="text-center mb-12">
 
@@ -322,9 +369,9 @@ function BookMentor() {
 
       </div>
 
-      {/* =====================================
-          STEP 1 - SERVICE
-      ===================================== */}
+      {/* =====================================================
+          STEP 1
+      ===================================================== */}
 
       <section className="mb-14">
 
@@ -345,10 +392,6 @@ function BookMentor() {
           </div>
 
         </div>
-
-        {/* =====================================
-            SERVICE SELECTED FROM SERVICES PAGE
-        ===================================== */}
 
         {selectedServiceData ? (
 
@@ -394,10 +437,14 @@ function BookMentor() {
 
               </div>
 
-              {/* CHANGE SERVICE */}
-
               <button
-                onClick={() => setSelectedService("")}
+                onClick={() => {
+                  setSelectedService("");
+                  setSelectedMentor("");
+                  navigate("/book-mentor", {
+                    replace: true,
+                  });
+                }}
                 className="bg-gray-700 hover:bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold"
               >
                 Change Service
@@ -408,10 +455,6 @@ function BookMentor() {
           </div>
 
         ) : (
-
-          /* =====================================
-             NO SERVICE SELECTED
-          ===================================== */
 
           <div>
 
@@ -426,8 +469,6 @@ function BookMentor() {
               </p>
 
             </div>
-
-            {/* SERVICE LIST */}
 
             {services.length > 0 && (
 
@@ -484,9 +525,9 @@ function BookMentor() {
 
       </section>
 
-      {/* =====================================
-          STEP 2 - SELECT MENTOR
-      ===================================== */}
+      {/* =====================================================
+          STEP 2
+      ===================================================== */}
 
       <section>
 
@@ -510,8 +551,6 @@ function BookMentor() {
 
         </div>
 
-        {/* SERVICE WARNING */}
-
         {!selectedService && (
 
           <div className="bg-orange-50 border border-orange-200 rounded-xl p-5 mb-8">
@@ -527,8 +566,6 @@ function BookMentor() {
           </div>
 
         )}
-
-        {/* SELECTED MENTOR */}
 
         {selectedMentorData && selectedService && (
 
@@ -546,9 +583,9 @@ function BookMentor() {
 
         )}
 
-        {/* =====================================
-            NO MENTORS
-        ===================================== */}
+        {/* =====================================================
+            MENTORS
+        ===================================================== */}
 
         {mentors.length === 0 ? (
 
@@ -581,70 +618,79 @@ function BookMentor() {
                   }`}
                 >
 
-                  {/* PROFILE IMAGE */}
+                  {/* =================================================
+                      PROFILE IMAGE
+                  ================================================= */}
 
                   <div className="flex justify-center mb-5">
 
-                    {mentor.profile_image ? (
+                    {mentor.imageUrl ? (
 
                       <img
-  src={
-    mentor.profile_image?.startsWith("http")
-      ? mentor.profile_image
-      : `${import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")}${
-          mentor.profile_image?.startsWith("/")
-            ? mentor.profile_image
-            : `/${mentor.profile_image}`
-        }`
-  }
-  alt={mentor.name || "Mentor"}
-  className="w-28 h-28 rounded-full object-cover border-4 border-blue-100"
-  onError={(e) => {
-    e.currentTarget.style.display = "none";
-  }}
-/>
+                        src={mentor.imageUrl}
+                        alt={
+                          mentor.name ||
+                          mentor.user_name ||
+                          "Mentor"
+                        }
+                        className="w-28 h-28 rounded-full object-cover border-4 border-blue-100"
+                        onError={(e) => {
+                          e.currentTarget.style.display =
+                            "none";
 
-                    ) : (
+                          e.currentTarget.nextSibling.style.display =
+                            "flex";
+                        }}
+                      />
 
-                      <div className="w-28 h-28 rounded-full bg-blue-100 flex items-center justify-center text-4xl">
-                        👨‍🏫
-                      </div>
+                    ) : null}
 
-                    )}
+                    <div
+                      className={`w-28 h-28 rounded-full bg-blue-100 items-center justify-center text-4xl ${
+                        mentor.imageUrl
+                          ? "hidden"
+                          : "flex"
+                      }`}
+                    >
+                      👨‍🏫
+                    </div>
 
                   </div>
 
                   {/* NAME */}
 
                   <h2 className="text-2xl font-bold text-center">
-                    {mentor.name}
+                    {mentor.name ||
+                      mentor.user_name ||
+                      mentor.user?.username ||
+                      "Mentor"}
                   </h2>
 
                   {/* EXPERTISE */}
 
                   <p className="mt-4">
                     <strong>Expertise:</strong>{" "}
-                    {mentor.expertise}
+                    {mentor.expertise || "N/A"}
                   </p>
 
                   {/* EXPERIENCE */}
 
                   <p className="mt-2">
                     <strong>Experience:</strong>{" "}
-                    {mentor.experience} Years
+                    {mentor.experience || 0} Years
                   </p>
 
                   {/* COLLEGE */}
 
                   <p className="mt-2">
                     <strong>College:</strong>{" "}
-                    {mentor.college}
+                    {mentor.college || "N/A"}
                   </p>
 
                   {/* FEE */}
 
                   <p className="text-green-600 font-bold text-lg mt-3">
-                    ₹{mentor.hourly_fee}/hour
+                    ₹{mentor.hourly_fee || 0}/hour
                   </p>
 
                   {/* RATING */}
@@ -654,7 +700,9 @@ function BookMentor() {
                     <FaStar className="text-yellow-500" />
 
                     <span className="font-semibold">
-                      {Number(mentor.average).toFixed(1)}
+                      {Number(
+                        mentor.average
+                      ).toFixed(1)}
                     </span>
 
                     <span className="text-gray-500">
@@ -666,6 +714,7 @@ function BookMentor() {
                   {/* VIEW PROFILE */}
 
                   <button
+                    type="button"
                     onClick={() =>
                       handleViewProfile(mentor.id)
                     }
@@ -677,6 +726,7 @@ function BookMentor() {
                   {/* SELECT MENTOR */}
 
                   <button
+                    type="button"
                     onClick={() =>
                       handleSelectMentor(mentor.id)
                     }
@@ -689,16 +739,15 @@ function BookMentor() {
                         : "bg-purple-600 hover:bg-purple-700 text-white"
                     }`}
                   >
-
                     {isMentorSelected
                       ? "✓ Mentor Selected"
                       : "Select Mentor"}
-
                   </button>
 
                   {/* BOOK NOW */}
 
                   <button
+                    type="button"
                     onClick={() =>
                       handleBookNow(mentor.id)
                     }
@@ -715,17 +764,14 @@ function BookMentor() {
                         : "bg-gray-300 text-gray-500 cursor-not-allowed"
                     }`}
                   >
-
                     {selectedService &&
                     String(selectedMentor) ===
                       String(mentor.id)
                       ? "Book Now"
                       : "Select Mentor First"}
-
                   </button>
 
                 </div>
-
               );
             })}
 
