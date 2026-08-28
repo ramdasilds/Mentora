@@ -30,8 +30,7 @@ if not SECRET_KEY:
         "SECRET_KEY is missing. Please set it in environment variables."
     )
 
-
-DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 
 # =========================================================
@@ -46,6 +45,39 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+
+
+# =========================================================
+# PRODUCTION SECURITY
+# =========================================================
+
+if not DEBUG:
+
+    # Render runs behind a proxy/load balancer.
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
+
+    # Redirect HTTP -> HTTPS
+    SECURE_SSL_REDIRECT = True
+
+    # HTTP Strict Transport Security
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+    # Security headers
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    X_FRAME_OPTIONS = "DENY"
+
+    SECURE_REFERRER_POLICY = "same-origin"
+
+    # Secure cookies
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # =========================================================
@@ -90,23 +122,31 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
 
-    # CORS should be near the top
+    # CORS
     "corsheaders.middleware.CorsMiddleware",
 
+    # Security
     "django.middleware.security.SecurityMiddleware",
 
+    # Static files
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
+    # Sessions
     "django.contrib.sessions.middleware.SessionMiddleware",
 
+    # Common
     "django.middleware.common.CommonMiddleware",
 
+    # CSRF
     "django.middleware.csrf.CsrfViewMiddleware",
 
+    # Authentication
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 
+    # Messages
     "django.contrib.messages.middleware.MessageMiddleware",
 
+    # Clickjacking protection
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -173,7 +213,7 @@ ASGI_APPLICATION = "backend.asgi.application"
 #   DB_HOST
 #   DB_PORT
 #
-# This supports both local MySQL and Aiven/Render.
+# Supports local MySQL and Aiven/Render.
 # =========================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -182,11 +222,13 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL:
 
     DATABASES = {
+
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
         )
+
     }
 
 else:
@@ -362,16 +404,6 @@ STORAGES = {
 # =========================================================
 # CORS
 # =========================================================
-#
-# Production frontend domains:
-#   - mentorazone.com
-#   - www.mentorazone.com
-#
-# Local development:
-#   - localhost:5173
-#   - 127.0.0.1:5173
-#
-# =========================================================
 
 CORS_ALLOW_ALL_ORIGINS = False
 
@@ -385,7 +417,7 @@ CORS_ALLOWED_ORIGINS = [
     # Old Vercel domain
     "https://mentora-mauve.vercel.app",
 
-    # New custom domain
+    # Production domain
     "https://mentorazone.com",
     "https://www.mentorazone.com",
 
@@ -405,7 +437,7 @@ CSRF_TRUSTED_ORIGINS = [
     # Old Vercel domain
     "https://mentora-mauve.vercel.app",
 
-    # New custom domain
+    # Production domain
     "https://mentorazone.com",
     "https://www.mentorazone.com",
 
@@ -415,7 +447,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
-# Also allow additional origins from Render environment variable
+# =========================================================
+# EXTRA CSRF ORIGINS FROM ENVIRONMENT
+# =========================================================
+
 extra_csrf_origins = os.getenv(
     "CSRF_TRUSTED_ORIGINS",
     ""
@@ -485,35 +520,6 @@ EMAIL_HOST_PASSWORD = os.getenv(
 )
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-
-
-# =========================================================
-# PRODUCTION SECURITY
-# =========================================================
-
-if not DEBUG:
-
-    # Render runs behind a proxy/load balancer.
-    # This tells Django that the original request was HTTPS.
-
-    SECURE_PROXY_SSL_HEADER = (
-        "HTTP_X_FORWARDED_PROTO",
-        "https",
-    )
-
-    SECURE_SSL_REDIRECT = True
-
-    SECURE_BROWSER_XSS_FILTER = True
-
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-
-    X_FRAME_OPTIONS = "DENY"
-
-    SECURE_REFERRER_POLICY = "same-origin"
-
-    SESSION_COOKIE_SECURE = True
-
-    CSRF_COOKIE_SECURE = True
 
 
 # =========================================================
