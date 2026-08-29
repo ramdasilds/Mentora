@@ -20,19 +20,61 @@ function MentorDashboard() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // =========================
+  // ==========================================
+  // NOTIFICATION STATE
+  // ==========================================
+
+  const [newBookingCount, setNewBookingCount] = useState(0);
+  const [showNotification, setShowNotification] = useState(false);
+
+  // ==========================================
+  // TRACK SEEN BOOKINGS
+  // ==========================================
+
+  const getSeenBookings = () => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("mentor_seen_bookings") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  };
+
+  const markBookingAsSeen = (bookingId) => {
+    const seen = getSeenBookings();
+
+    if (!seen.includes(bookingId)) {
+      const updated = [...seen, bookingId];
+
+      localStorage.setItem(
+        "mentor_seen_bookings",
+        JSON.stringify(updated)
+      );
+    }
+  };
+
+  // ==========================================
   // LOAD DATA
-  // =========================
+  // ==========================================
 
   useEffect(() => {
     loadMentor();
     loadDashboard();
     loadBookings();
+
+    // Refresh every 15 seconds
+    const interval = setInterval(() => {
+      loadBookings();
+      loadDashboard();
+    }, 15000);
+
+    return () => clearInterval(interval);
   }, []);
 
-  // =========================
+  // ==========================================
   // LOGOUT
-  // =========================
+  // ==========================================
 
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to logout?")) {
@@ -41,9 +83,9 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
+  // ==========================================
   // LOAD MENTOR PROFILE
-  // =========================
+  // ==========================================
 
   const loadMentor = async () => {
     try {
@@ -56,7 +98,7 @@ function MentorDashboard() {
       const currentUserId = profileResponse.data.id;
 
       const currentMentor = mentorResponse.data.find(
-        (item) => item.user === currentUserId
+        (item) => String(item.user) === String(currentUserId)
       );
 
       setMentor(currentMentor || null);
@@ -68,9 +110,9 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
-  // LOAD MENTOR DASHBOARD
-  // =========================
+  // ==========================================
+  // LOAD DASHBOARD
+  // ==========================================
 
   const loadDashboard = async () => {
     try {
@@ -87,9 +129,9 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
+  // ==========================================
   // LOAD BOOKINGS
-  // =========================
+  // ==========================================
 
   const loadBookings = async () => {
     try {
@@ -99,7 +141,46 @@ function MentorDashboard() {
 
       console.log("Mentor Bookings:", res.data);
 
-      setBookings(res.data);
+      const bookingData = Array.isArray(res.data)
+        ? res.data
+        : [];
+
+      setBookings(bookingData);
+
+      // ========================================
+      // FIND NEW PENDING BOOKINGS
+      // ========================================
+
+      const seenBookings = getSeenBookings();
+
+      const newBookings = bookingData.filter(
+        (booking) =>
+          booking.status === "Pending" &&
+          !seenBookings.includes(booking.id)
+      );
+
+      if (newBookings.length > 0) {
+        setNewBookingCount(newBookings.length);
+        setShowNotification(true);
+
+        // Browser notification if permission already granted
+        if (
+          "Notification" in window &&
+          Notification.permission === "granted"
+        ) {
+          newBookings.forEach((booking) => {
+            new Notification("🔔 New Booking Request", {
+              body:
+                `${booking.student_name || "Student"} booked ` +
+                `${booking.service_name || "a mentoring session"}\n` +
+                `📅 ${booking.date || ""}  🕐 ${booking.time || ""}`,
+              icon: "/favicon.ico",
+            });
+          });
+        }
+      } else {
+        setNewBookingCount(0);
+      }
     } catch (err) {
       console.log(
         "Bookings Error:",
@@ -110,9 +191,55 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
+  // ==========================================
+  // ENABLE BROWSER NOTIFICATIONS
+  // ==========================================
+
+  const enableNotifications = async () => {
+    if (!("Notification" in window)) {
+      alert(
+        "This browser does not support notifications."
+      );
+      return;
+    }
+
+    try {
+      const permission =
+        await Notification.requestPermission();
+
+      if (permission === "granted") {
+        alert("🔔 Notifications enabled successfully!");
+      } else {
+        alert(
+          "⚠️ Please allow notifications from your browser."
+        );
+      }
+    } catch (err) {
+      console.log("Notification Error:", err);
+    }
+  };
+
+  // ==========================================
+  // MARK ALL NEW BOOKINGS AS SEEN
+  // ==========================================
+
+  const markAllNotificationsSeen = () => {
+    const pendingBookings = bookings.filter(
+      (booking) =>
+        booking.status === "Pending"
+    );
+
+    pendingBookings.forEach((booking) => {
+      markBookingAsSeen(booking.id);
+    });
+
+    setNewBookingCount(0);
+    setShowNotification(false);
+  };
+
+  // ==========================================
   // REFRESH DATA
-  // =========================
+  // ==========================================
 
   const refreshData = async () => {
     await Promise.all([
@@ -121,15 +248,17 @@ function MentorDashboard() {
     ]);
   };
 
-  // =========================
+  // ==========================================
   // ACCEPT BOOKING
-  // =========================
+  // ==========================================
 
   const acceptBooking = async (id) => {
     try {
       await api.post(
         `bookings/${id}/accept/`
       );
+
+      markBookingAsSeen(id);
 
       alert("Booking Accepted ✅");
 
@@ -147,15 +276,17 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
+  // ==========================================
   // REJECT BOOKING
-  // =========================
+  // ==========================================
 
   const rejectBooking = async (id) => {
     try {
       await api.post(
         `bookings/${id}/reject/`
       );
+
+      markBookingAsSeen(id);
 
       alert("Booking Rejected ❌");
 
@@ -173,9 +304,9 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
+  // ==========================================
   // COMPLETE BOOKING
-  // =========================
+  // ==========================================
 
   const completeBooking = async (id) => {
     try {
@@ -199,11 +330,14 @@ function MentorDashboard() {
     }
   };
 
-  // =========================
-  // WHATSAPP CHAT
-  // =========================
+  // ==========================================
+  // WHATSAPP
+  // ==========================================
 
-  const openWhatsApp = (phone, studentName) => {
+  const openWhatsApp = (
+    phone,
+    studentName
+  ) => {
     if (!phone) {
       alert(
         "Student WhatsApp number is not available."
@@ -211,13 +345,11 @@ function MentorDashboard() {
       return;
     }
 
-    // Remove spaces, +, -, brackets etc.
     let cleanPhone = String(phone).replace(
       /\D/g,
       ""
     );
 
-    // India number
     if (cleanPhone.length === 10) {
       cleanPhone = "91" + cleanPhone;
     }
@@ -238,9 +370,9 @@ function MentorDashboard() {
     );
   };
 
-  // =========================
+  // ==========================================
   // LOADING
-  // =========================
+  // ==========================================
 
   if (loading) {
     return (
@@ -260,16 +392,16 @@ function MentorDashboard() {
     );
   }
 
-  // =========================
+  // ==========================================
   // UI
-  // =========================
+  // ==========================================
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 sm:p-6 md:p-8">
 
-      {/* ========================= */}
-      {/* HEADER */}
-      {/* ========================= */}
+      {/* ======================================
+          HEADER
+      ====================================== */}
 
       <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-6 sm:mb-8">
 
@@ -284,7 +416,9 @@ function MentorDashboard() {
                 mentor?.profile_image ||
                 "https://via.placeholder.com/150"
               }
-              alt={mentor?.name || "Mentor"}
+              alt={
+                mentor?.name || "Mentor"
+              }
               className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-blue-500 shadow-lg flex-shrink-0"
             />
 
@@ -322,7 +456,9 @@ function MentorDashboard() {
                     <strong>
                       Hourly Fee:
                     </strong>{" "}
-                    ₹{mentor.hourly_fee || 0}
+                    ₹
+                    {mentor.hourly_fee ||
+                      0}
                   </p>
 
                 </div>
@@ -332,9 +468,161 @@ function MentorDashboard() {
 
           </div>
 
-          {/* LOGOUT */}
+          {/* RIGHT HEADER */}
 
-          <div className="flex flex-col items-center sm:items-end gap-2 w-full lg:w-auto">
+          <div className="flex flex-col items-center sm:items-end gap-3 w-full lg:w-auto">
+
+            {/* NOTIFICATION BUTTON */}
+
+            <div className="relative">
+
+              <button
+                onClick={() => {
+                  setShowNotification(
+                    !showNotification
+                  );
+                }}
+                className="relative bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold shadow-md transition"
+              >
+                🔔 Notifications
+
+                {newBookingCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold min-w-[24px] h-6 px-1 rounded-full flex items-center justify-center">
+                    {newBookingCount}
+                  </span>
+                )}
+              </button>
+
+              {/* NOTIFICATION DROPDOWN */}
+
+              {showNotification && (
+                <div className="absolute right-0 top-12 z-50 w-80 max-w-[90vw] bg-white rounded-xl shadow-2xl border p-4">
+
+                  <div className="flex justify-between items-center mb-3">
+
+                    <h3 className="font-bold text-lg">
+                      🔔 Notifications
+                    </h3>
+
+                    <button
+                      onClick={() =>
+                        setShowNotification(
+                          false
+                        )
+                      }
+                      className="text-gray-500 hover:text-black"
+                    >
+                      ✕
+                    </button>
+
+                  </div>
+
+                  {bookings.filter(
+                    (booking) =>
+                      booking.status ===
+                        "Pending" &&
+                      !getSeenBookings().includes(
+                        booking.id
+                      )
+                  ).length === 0 ? (
+
+                    <p className="text-gray-500 text-sm py-3">
+                      No new booking notifications.
+                    </p>
+
+                  ) : (
+
+                    <div className="space-y-3 max-h-80 overflow-y-auto">
+
+                      {bookings
+                        .filter(
+                          (booking) =>
+                            booking.status ===
+                              "Pending" &&
+                            !getSeenBookings().includes(
+                              booking.id
+                            )
+                        )
+                        .map((booking) => (
+
+                          <div
+                            key={booking.id}
+                            className="bg-yellow-50 border border-yellow-300 rounded-lg p-3"
+                          >
+
+                            <p className="font-bold text-yellow-800">
+                              🔔 New Booking
+                            </p>
+
+                            <p className="font-semibold mt-1">
+                              👨‍🎓{" "}
+                              {booking.student_name ||
+                                "Student"}
+                            </p>
+
+                            <p className="text-sm text-gray-700">
+                              📚{" "}
+                              {booking.service_name ||
+                                "Mentor Session"}
+                            </p>
+
+                            <p className="text-sm text-gray-700">
+                              📅{" "}
+                              {booking.date ||
+                                "N/A"}
+                            </p>
+
+                            <p className="text-sm text-gray-700">
+                              🕐{" "}
+                              {booking.time ||
+                                "N/A"}
+                            </p>
+
+                            {booking.message && (
+                              <p className="text-sm text-gray-600 mt-1">
+                                💬{" "}
+                                {booking.message}
+                              </p>
+                            )}
+
+                          </div>
+
+                        ))}
+
+                    </div>
+
+                  )}
+
+                  <button
+                    onClick={
+                      markAllNotificationsSeen
+                    }
+                    className="w-full mt-4 bg-gray-700 hover:bg-gray-800 text-white py-2 rounded-lg text-sm font-semibold"
+                  >
+                    Mark Notifications Read
+                  </button>
+
+                </div>
+              )}
+
+            </div>
+
+            {/* ENABLE BROWSER NOTIFICATION */}
+
+            {"Notification" in window &&
+              Notification.permission !==
+                "granted" && (
+                <button
+                  onClick={
+                    enableNotifications
+                  }
+                  className="text-sm bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
+                >
+                  🔔 Enable Browser Notifications
+                </button>
+              )}
+
+            {/* LOGOUT */}
 
             <button
               onClick={handleLogout}
@@ -359,9 +647,58 @@ function MentorDashboard() {
 
       </div>
 
-      {/* ========================= */}
-      {/* STATS */}
-      {/* ========================= */}
+      {/* ======================================
+          NEW BOOKING ALERT
+      ====================================== */}
+
+      {newBookingCount > 0 && (
+        <div className="bg-yellow-100 border-2 border-yellow-400 rounded-xl p-5 mb-6 shadow-md">
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+
+            <div>
+
+              <h2 className="text-xl font-bold text-yellow-800">
+                🔔 New Booking Request!
+              </h2>
+
+              <p className="text-yellow-700 mt-1">
+                You have{" "}
+                <strong>
+                  {newBookingCount}
+                </strong>{" "}
+                new student booking
+                {newBookingCount > 1
+                  ? "s"
+                  : ""}.
+              </p>
+
+            </div>
+
+            <button
+              onClick={() => {
+                setShowNotification(
+                  true
+                );
+
+                window.scrollTo({
+                  top: document.body.scrollHeight,
+                  behavior: "smooth",
+                });
+              }}
+              className="bg-yellow-600 hover:bg-yellow-700 text-white px-5 py-2 rounded-lg font-semibold"
+            >
+              View Booking
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
+      {/* ======================================
+          STATS
+      ====================================== */}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-6 sm:mb-10">
 
@@ -427,9 +764,9 @@ function MentorDashboard() {
 
       </div>
 
-      {/* ========================= */}
-      {/* BOOKINGS */}
-      {/* ========================= */}
+      {/* ======================================
+          BOOKINGS
+      ====================================== */}
 
       <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
 
@@ -451,66 +788,90 @@ function MentorDashboard() {
 
           <div className="space-y-5">
 
-            {bookings.map((booking) => (
+            {bookings.map((booking) => {
 
-              <div
-                key={booking.id}
-                className="border rounded-xl p-4 sm:p-5 hover:shadow-md transition"
-              >
+              const isNewBooking =
+                booking.status ===
+                  "Pending" &&
+                !getSeenBookings().includes(
+                  booking.id
+                );
 
-                <div className="flex flex-col lg:flex-row justify-between gap-5">
+              return (
 
-                  {/* BOOKING DETAILS */}
+                <div
+                  key={booking.id}
+                  className={`rounded-xl p-4 sm:p-5 transition ${
+                    isNewBooking
+                      ? "border-2 border-yellow-400 bg-yellow-50 shadow-lg"
+                      : "border hover:shadow-md"
+                  }`}
+                >
 
-                  <div className="min-w-0">
+                  {/* NEW BADGE */}
 
-                    <h3 className="text-lg sm:text-xl font-bold break-words">
-                      Student:{" "}
-                      {booking.student_name ||
-                        booking.student ||
-                        "N/A"}
-                    </h3>
+                  {isNewBooking && (
+                    <div className="mb-4">
 
-                    <p className="text-gray-700 mt-2 font-medium">
-                      Service:{" "}
-                      {booking.service_name ||
-                        "Mentor Session"}
-                    </p>
+                      <span className="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-1.5 rounded-full text-sm font-bold animate-pulse">
+                        🔔 NEW BOOKING
+                      </span>
 
-                    <p className="text-gray-600 mt-2 break-words">
-                      📅 Date:{" "}
-                      {booking.date || "N/A"}
-                    </p>
+                    </div>
+                  )}
 
-                    <p className="text-gray-600">
-                      🕐 Time:{" "}
-                      {booking.time || "N/A"}
-                    </p>
+                  <div className="flex flex-col lg:flex-row justify-between gap-5">
 
-                    <p className="text-gray-600 mt-2 break-words">
-                      💬{" "}
-                      {booking.message ||
-                        "No message"}
-                    </p>
+                    {/* BOOKING DETAILS */}
 
-                    {/* STUDENT PHONE */}
+                    <div className="min-w-0">
 
-                    {booking.student_phone && (
-                      <p className="text-gray-600 mt-2">
-                        📱 WhatsApp:{" "}
-                        {booking.student_phone}
+                      <h3 className="text-lg sm:text-xl font-bold break-words">
+                        👨‍🎓 Student:{" "}
+                        {booking.student_name ||
+                          booking.student ||
+                          "N/A"}
+                      </h3>
+
+                      <p className="text-gray-700 mt-2 font-medium">
+                        📚 Service:{" "}
+                        {booking.service_name ||
+                          "Mentor Session"}
                       </p>
-                    )}
 
-                  </div>
+                      <p className="text-gray-600 mt-2 break-words">
+                        📅 Date:{" "}
+                        {booking.date ||
+                          "N/A"}
+                      </p>
 
-                  {/* STATUS */}
+                      <p className="text-gray-600">
+                        🕐 Time:{" "}
+                        {booking.time ||
+                          "N/A"}
+                      </p>
 
-                  <div className="flex-shrink-0">
+                      <p className="text-gray-600 mt-2 break-words">
+                        💬{" "}
+                        {booking.message ||
+                          "No message"}
+                      </p>
 
-                    <span
-                      className={`inline-block px-4 py-2 rounded-full text-sm font-semibold
-                        ${
+                      {booking.student_phone && (
+                        <p className="text-gray-600 mt-2">
+                          📱 WhatsApp:{" "}
+                          {booking.student_phone}
+                        </p>
+                      )}
+
+                    </div>
+
+                    {/* STATUS */}
+
+                    <div className="flex-shrink-0">
+
+                      <span
+                        className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${
                           booking.status ===
                           "Pending"
                             ? "bg-yellow-100 text-yellow-700"
@@ -522,105 +883,55 @@ function MentorDashboard() {
                             ? "bg-green-100 text-green-700"
                             : "bg-red-100 text-red-700"
                         }`}
-                    >
-                      {booking.status}
-                    </span>
+                      >
+                        {booking.status}
+                      </span>
+
+                    </div>
 
                   </div>
 
-                </div>
+                  {/* ACTION BUTTONS */}
 
-                {/* ACTION BUTTONS */}
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
 
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
+                    {/* PENDING */}
 
-                  {/* PENDING */}
+                    {booking.status ===
+                      "Pending" && (
+                      <>
 
-                  {booking.status ===
-                    "Pending" && (
-                    <>
-                      <button
-                        onClick={() =>
-                          acceptBooking(
-                            booking.id
-                          )
-                        }
-                        className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
-                      >
-                        Accept
-                      </button>
+                        <button
+                          onClick={() =>
+                            acceptBooking(
+                              booking.id
+                            )
+                          }
+                          className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
+                        >
+                          Accept
+                        </button>
 
-                      <button
-                        onClick={() =>
-                          rejectBooking(
-                            booking.id
-                          )
-                        }
-                        className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
+                        <button
+                          onClick={() =>
+                            rejectBooking(
+                              booking.id
+                            )
+                          }
+                          className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
+                        >
+                          Reject
+                        </button>
 
-                  {/* ACCEPTED */}
+                      </>
+                    )}
 
-                  {booking.status ===
-                    "Accepted" && (
-                    <>
+                    {/* ACCEPTED */}
 
-                      {/* WHATSAPP */}
+                    {booking.status ===
+                      "Accepted" && (
+                      <>
 
-                      <button
-                        onClick={() =>
-                          openWhatsApp(
-                            booking.student_phone,
-                            booking.student_name ||
-                              booking.student
-                          )
-                        }
-                        className="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white px-5 py-2.5 rounded-lg transition font-semibold"
-                      >
-                        💬 WhatsApp Student
-                      </button>
-
-                      {/* COMPLETE */}
-
-                      <button
-                        onClick={() =>
-                          completeBooking(
-                            booking.id
-                          )
-                        }
-                        className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
-                      >
-                        Complete Session
-                      </button>
-
-                    </>
-                  )}
-
-                  {/* REJECTED */}
-
-                  {booking.status ===
-                    "Rejected" && (
-                    <span className="text-red-600 font-medium py-2">
-                      Booking Rejected
-                    </span>
-                  )}
-
-                  {/* COMPLETED */}
-
-                  {booking.status ===
-                    "Completed" && (
-                    <>
-                      <span className="text-green-600 font-medium py-2">
-                        Session Completed ✓
-                      </span>
-
-                      {/* OPTIONAL WHATSAPP AFTER COMPLETION */}
-
-                      {booking.student_phone && (
                         <button
                           onClick={() =>
                             openWhatsApp(
@@ -633,15 +944,64 @@ function MentorDashboard() {
                         >
                           💬 WhatsApp Student
                         </button>
-                      )}
-                    </>
-                  )}
+
+                        <button
+                          onClick={() =>
+                            completeBooking(
+                              booking.id
+                            )
+                          }
+                          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg transition font-semibold"
+                        >
+                          Complete Session
+                        </button>
+
+                      </>
+                    )}
+
+                    {/* REJECTED */}
+
+                    {booking.status ===
+                      "Rejected" && (
+                      <span className="text-red-600 font-medium py-2">
+                        Booking Rejected
+                      </span>
+                    )}
+
+                    {/* COMPLETED */}
+
+                    {booking.status ===
+                      "Completed" && (
+                      <>
+
+                        <span className="text-green-600 font-medium py-2">
+                          Session Completed ✓
+                        </span>
+
+                        {booking.student_phone && (
+                          <button
+                            onClick={() =>
+                              openWhatsApp(
+                                booking.student_phone,
+                                booking.student_name ||
+                                  booking.student
+                              )
+                            }
+                            className="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white px-5 py-2.5 rounded-lg transition font-semibold"
+                          >
+                            💬 WhatsApp Student
+                          </button>
+                        )}
+
+                      </>
+                    )}
+
+                  </div>
 
                 </div>
 
-              </div>
-
-            ))}
+              );
+            })}
 
           </div>
 
