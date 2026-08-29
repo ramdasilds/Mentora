@@ -82,16 +82,16 @@ function MentorProfile() {
 
           <img
   src={
-    mentor.profile_image
+    mentor?.profile_image
       ? mentor.profile_image.startsWith("http")
         ? mentor.profile_image
-        : `${import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")}${mentor.profile_image}`
-      : "https://via.placeholder.com/180"
+        : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
+      : "/mentor-placeholder.png"
   }
-  alt={mentor.name}
+  alt={mentor?.name || "Mentor"}
   onError={(e) => {
-    console.error("Mentor image failed:", e.currentTarget.src);
-    e.currentTarget.src = "https://via.placeholder.com/180";
+    console.log("Mentor image failed:", e.currentTarget.src);
+    e.currentTarget.src = "/mentor-placeholder.png";
   }}
   className="w-44 h-44 rounded-full object-cover border-4 border-blue-600"
 />

@@ -412,16 +412,20 @@ function MentorDashboard() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 w-full">
 
             <img
-              src={
-                mentor?.profile_image ||
-                "https://via.placeholder.com/150"
-              }
-              alt={
-                mentor?.name || "Mentor"
-              }
-              className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-blue-500 shadow-lg flex-shrink-0"
-            />
-
+  src={
+    mentor?.profile_image
+      ? mentor.profile_image.startsWith("http")
+        ? mentor.profile_image
+        : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
+      : "/mentor-placeholder.png"
+  }
+  alt={mentor?.name || "Mentor"}
+  onError={(e) => {
+    console.log("Mentor image failed:", e.currentTarget.src);
+    e.currentTarget.src = "/mentor-placeholder.png";
+  }}
+  className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-blue-500 shadow-lg flex-shrink-0"
+/>
             <div className="text-center sm:text-left">
 
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
