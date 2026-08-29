@@ -44,6 +44,8 @@ function Register() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [showUsername, setShowUsername] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // =========================
   // INPUT CHANGE
@@ -292,15 +294,29 @@ function Register() {
 
           {/* USERNAME */}
 
-          <input
-            type="text"
-            name="username"
-            placeholder="Username"
-            value={formData.username}
-            onChange={handleChange}
-            className="border border-gray-300 p-3 rounded-lg w-full mb-4 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            required
-          />
+<div className="mb-4">
+
+  <input
+    type={showUsername ? "text" : "password"}
+    name="username"
+    placeholder="Username"
+    value={formData.username}
+    onChange={handleChange}
+    className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+    required
+  />
+
+  <label className="flex items-center gap-2 mt-2 text-sm text-gray-600 cursor-pointer">
+    <input
+      type="checkbox"
+      checked={showUsername}
+      onChange={(e) => setShowUsername(e.target.checked)}
+      className="w-4 h-4"
+    />
+    Show username
+  </label>
+
+</div>
 
           {/* EMAIL */}
 
@@ -340,15 +356,29 @@ function Register() {
 
           {/* PASSWORD */}
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            className="border border-gray-300 p-3 rounded-lg w-full mb-4 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            required
-          />
+<div className="mb-4">
+
+  <input
+    type={showPassword ? "text" : "password"}
+    name="password"
+    placeholder="Password"
+    value={formData.password}
+    onChange={handleChange}
+    className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+    required
+  />
+
+  <label className="flex items-center gap-2 mt-2 text-sm text-gray-600 cursor-pointer">
+    <input
+      type="checkbox"
+      checked={showPassword}
+      onChange={(e) => setShowPassword(e.target.checked)}
+      className="w-4 h-4"
+    />
+    Show password
+  </label>
+
+</div>
 
           {/* =====================================
               ROLE

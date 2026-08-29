@@ -15,6 +15,10 @@ function ForgotPassword() {
 
   const [loading, setLoading] = useState(false);
 
+  // PASSWORD SHOW / HIDE
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   // ==========================================
   // SEND OTP
   // ==========================================
@@ -531,6 +535,10 @@ function ForgotPassword() {
                   ✓ OTP verified successfully
                 </div>
 
+                {/* =================================
+                    NEW PASSWORD
+                ================================== */}
+
                 <label className="
                   block
                   text-sm
@@ -542,7 +550,11 @@ function ForgotPassword() {
                 </label>
 
                 <input
-                  type="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
                   placeholder="Enter new password"
                   value={password}
                   onChange={(e) =>
@@ -554,13 +566,40 @@ function ForgotPassword() {
                     p-3
                     rounded-lg
                     w-full
-                    mb-4
                     outline-none
                     focus:ring-2
                     focus:ring-blue-500
                   "
                   required
                 />
+
+                {/* SHOW PASSWORD */}
+
+                <label className="
+                  flex
+                  items-center
+                  gap-2
+                  mt-2
+                  mb-4
+                  text-sm
+                  text-gray-600
+                  cursor-pointer
+                ">
+
+                  <input
+                    type="checkbox"
+                    checked={showPassword}
+                    onChange={(e) =>
+                      setShowPassword(
+                        e.target.checked
+                      )
+                    }
+                    className="w-4 h-4"
+                  />
+
+                  Show password
+
+                </label>
 
                 <p className="
                   text-xs
@@ -569,6 +608,10 @@ function ForgotPassword() {
                 ">
                   Password must be at least 8 characters.
                 </p>
+
+                {/* =================================
+                    CONFIRM PASSWORD
+                ================================== */}
 
                 <label className="
                   block
@@ -581,7 +624,11 @@ function ForgotPassword() {
                 </label>
 
                 <input
-                  type="password"
+                  type={
+                    showConfirmPassword
+                      ? "text"
+                      : "password"
+                  }
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) =>
@@ -595,13 +642,42 @@ function ForgotPassword() {
                     p-3
                     rounded-lg
                     w-full
-                    mb-5
                     outline-none
                     focus:ring-2
                     focus:ring-blue-500
                   "
                   required
                 />
+
+                {/* SHOW CONFIRM PASSWORD */}
+
+                <label className="
+                  flex
+                  items-center
+                  gap-2
+                  mt-2
+                  mb-5
+                  text-sm
+                  text-gray-600
+                  cursor-pointer
+                ">
+
+                  <input
+                    type="checkbox"
+                    checked={showConfirmPassword}
+                    onChange={(e) =>
+                      setShowConfirmPassword(
+                        e.target.checked
+                      )
+                    }
+                    className="w-4 h-4"
+                  />
+
+                  Show confirm password
+
+                </label>
+
+                {/* RESET PASSWORD BUTTON */}
 
                 <button
                   type="submit"
@@ -622,6 +698,8 @@ function ForgotPassword() {
                     ? "Resetting..."
                     : "Reset Password"}
                 </button>
+
+                {/* BACK BUTTON */}
 
                 <button
                   type="button"

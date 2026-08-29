@@ -13,6 +13,10 @@ function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // SHOW / HIDE
+  const [showUsername, setShowUsername] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
   // =========================
   // BOOKING INFORMATION
   // =========================
@@ -106,6 +110,7 @@ function Login() {
 
     try {
       console.log("🔥 LOGIN REQUEST → /token/");
+
       // =========================
       // GET TOKEN
       // =========================
@@ -281,7 +286,7 @@ function Login() {
     <div className="relative min-h-screen overflow-hidden">
 
       {/* =================================
-          MENTORA ANIMATED BACKGROUND
+          MENTORA BACKGROUND
       ================================= */}
 
       <MentoraAnimatedBackground />
@@ -337,7 +342,11 @@ function Login() {
               </label>
 
               <input
-                type="text"
+                type={
+                  showUsername
+                    ? "text"
+                    : "password"
+                }
                 placeholder="Enter your username"
                 value={username}
                 onChange={(e) =>
@@ -347,6 +356,23 @@ function Login() {
                 required
                 autoComplete="username"
               />
+
+              <label className="flex items-center gap-2 mt-2 text-sm text-gray-600 cursor-pointer">
+
+                <input
+                  type="checkbox"
+                  checked={showUsername}
+                  onChange={(e) =>
+                    setShowUsername(
+                      e.target.checked
+                    )
+                  }
+                  className="w-4 h-4 cursor-pointer"
+                />
+
+                Show username
+
+              </label>
 
             </div>
 
@@ -359,7 +385,11 @@ function Login() {
               </label>
 
               <input
-                type="password"
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) =>
@@ -370,16 +400,37 @@ function Login() {
                 autoComplete="current-password"
               />
 
-            </div>
-            <div className="text-right -mt-3 mb-5">
-  <Link
-    to="/forgot-password"
-    className="text-sm text-blue-600 font-semibold hover:underline"
-  >
-    Forgot Password?
-  </Link>
-</div>
+              <label className="flex items-center gap-2 mt-2 text-sm text-gray-600 cursor-pointer">
 
+                <input
+                  type="checkbox"
+                  checked={showPassword}
+                  onChange={(e) =>
+                    setShowPassword(
+                      e.target.checked
+                    )
+                  }
+                  className="w-4 h-4 cursor-pointer"
+                />
+
+                Show password
+
+              </label>
+
+            </div>
+
+            {/* FORGOT PASSWORD */}
+
+            <div className="text-right -mt-3 mb-5">
+
+              <Link
+                to="/forgot-password"
+                className="text-sm text-blue-600 font-semibold hover:underline"
+              >
+                Forgot Password?
+              </Link>
+
+            </div>
 
             {/* LOGIN BUTTON */}
 
