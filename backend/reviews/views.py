@@ -1,5 +1,5 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Review
 from .serializers import ReviewSerializer
 from django.db.models import Avg, Count
@@ -7,6 +7,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 
+
+# =========================================================
+# CREATE REVIEW
+# =========================================================
 
 class ReviewCreateView(generics.CreateAPIView):
 
@@ -17,11 +21,13 @@ class ReviewCreateView(generics.CreateAPIView):
 
         booking = serializer.validated_data["booking"]
 
-        # Sirf apni booking review kar sakta hai
+        # Student can review only their own booking
         if booking.student != self.request.user:
-            raise ValidationError("You cannot review this booking.")
+            raise ValidationError(
+                "You cannot review this booking."
+            )
 
-        # Sirf completed booking review hogi
+        # Only completed bookings can be reviewed
         if booking.status != "Completed":
             raise ValidationError(
                 "Review can only be submitted after the session is completed."
@@ -32,9 +38,16 @@ class ReviewCreateView(generics.CreateAPIView):
             mentor=booking.mentor.user
         )
 
+
+# =========================================================
+# PUBLIC - MENTOR REVIEWS
+# =========================================================
+
 class MentorReviewListView(generics.ListAPIView):
 
     serializer_class = ReviewSerializer
+
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
 
@@ -44,7 +57,14 @@ class MentorReviewListView(generics.ListAPIView):
             mentor_id=mentor_id
         ).order_by("-created_at")
 
+
+# =========================================================
+# PUBLIC - MENTOR RATING
+# =========================================================
+
 class MentorRatingView(APIView):
+
+    permission_classes = [AllowAny]
 
     def get(self, request, mentor_id):
 
@@ -58,6 +78,9 @@ class MentorRatingView(APIView):
         )
 
         return Response({
-            "average": round(data["average"] or 0, 1),
+            "average": round(
+                data["average"] or 0,
+                1
+            ),
             "total": data["total"]
-        })    
+        })
