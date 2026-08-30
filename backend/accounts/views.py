@@ -11,15 +11,18 @@ from .serializers import (
     UserProfileSerializer
 )
 import random
-
+import logging
+from django.db import transaction
 from django.core.mail import send_mail
 from django.utils import timezone
 from datetime import timedelta
 
-
 # ==========================================
 # USER REGISTRATION
 # ==========================================
+
+logger = logging.getLogger(__name__)
+
 
 class RegisterView(generics.CreateAPIView):
 
@@ -31,6 +34,62 @@ class RegisterView(generics.CreateAPIView):
         MultiPartParser,
         FormParser,
     ]
+
+    def create(self, request, *args, **kwargs):
+
+        serializer = self.get_serializer(
+            data=request.data
+        )
+
+        # --------------------------------------
+        # VALIDATION
+        # --------------------------------------
+
+        if not serializer.is_valid():
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # --------------------------------------
+        # CREATE USER + MENTOR
+        # --------------------------------------
+
+        try:
+
+            with transaction.atomic():
+
+                user = serializer.save()
+
+            return Response(
+                {
+                    "detail": "Registration successful.",
+                    "user_id": user.id,
+                    "username": user.username,
+                    "role": user.role,
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        # --------------------------------------
+        # UNEXPECTED ERROR
+        # --------------------------------------
+
+        except Exception as e:
+
+            logger.exception(
+                "Registration failed: %s",
+                str(e)
+            )
+
+            return Response(
+                {
+                    "detail": "Registration failed.",
+                    "error": str(e),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 # ==========================================
 # FORGOT PASSWORD - SEND OTP
