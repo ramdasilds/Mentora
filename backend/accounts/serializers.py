@@ -7,41 +7,49 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(write_only=True)
 
-    # Mentor fields
+    # =====================================================
+    # MENTOR FIELDS
+    # =====================================================
+
     expertise = serializers.CharField(
         write_only=True,
-        required=False
+        required=False,
+        allow_blank=True
     )
 
     experience = serializers.IntegerField(
         write_only=True,
-        required=False
+        required=False,
+        min_value=0
     )
 
     college = serializers.CharField(
         write_only=True,
-        required=False
+        required=False,
+        allow_blank=True
     )
 
     hourly_fee = serializers.DecimalField(
         max_digits=8,
         decimal_places=2,
         write_only=True,
-        required=False
+        required=False,
+        min_value=0
     )
 
     about = serializers.CharField(
         write_only=True,
-        required=False
+        required=False,
+        allow_blank=True
     )
 
     profile_image = serializers.ImageField(
         write_only=True,
-        required=False
+        required=False,
+        allow_null=True
     )
 
     class Meta:
-
         model = User
 
         fields = [
@@ -62,9 +70,42 @@ class RegisterSerializer(serializers.ModelSerializer):
             "profile_image",
         ]
 
+    # =====================================================
+    # WORD LIMIT VALIDATION
+    # =====================================================
+
+    def validate_expertise(self, value):
+
+        words = value.strip().split()
+
+        if len(words) > 5:
+            raise serializers.ValidationError(
+                "Expertise can contain maximum 20 words."
+            )
+
+        return value.strip()
+
+    def validate_about(self, value):
+
+        words = value.strip().split()
+
+        if len(words) > 10:
+            raise serializers.ValidationError(
+                "About can contain maximum 100 words."
+            )
+
+        return value.strip()
+
+    # =====================================================
+    # CREATE USER + MENTOR
+    # =====================================================
+
     def create(self, validated_data):
 
-        # Mentor data alag karo
+        # -------------------------------------------------
+        # Mentor data
+        # -------------------------------------------------
+
         expertise = validated_data.pop(
             "expertise",
             ""
@@ -95,46 +136,48 @@ class RegisterSerializer(serializers.ModelSerializer):
             None
         )
 
+        # -------------------------------------------------
         # Password
+        # -------------------------------------------------
+
         password = validated_data.pop("password")
 
-        # User create
+        # -------------------------------------------------
+        # Create User
+        # -------------------------------------------------
+
         user = User(**validated_data)
 
         user.set_password(password)
 
         user.save()
 
-        # =========================
-        # CREATE MENTOR PROFILE
-        # =========================
+        # -------------------------------------------------
+        # Create Mentor Profile
+        # -------------------------------------------------
 
         if user.role == "mentor":
 
             Mentor.objects.create(
-
                 user=user,
-
                 expertise=expertise,
-
                 experience=experience,
-
                 college=college,
-
                 hourly_fee=hourly_fee,
-
                 about=about,
-
                 profile_image=profile_image,
             )
 
         return user
 
 
+# =========================================================
+# USER PROFILE
+# =========================================================
+
 class UserProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
-
         model = User
 
         fields = [
