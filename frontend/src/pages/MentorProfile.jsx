@@ -80,23 +80,21 @@ function MentorProfile() {
 
         <div className="flex flex-col md:flex-row gap-8">
 
-          <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-blue-600 bg-gray-100 flex-shrink-0">
-  <img
-    src={
-      mentor?.profile_image
-        ? mentor.profile_image.startsWith("http")
-          ? mentor.profile_image
-          : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
-        : "/mentor-placeholder.png"
-    }
-    alt={mentor?.name || "Mentor"}
-    onError={(e) => {
-      console.log("Mentor image failed:", e.currentTarget.src);
-      e.currentTarget.src = "/mentor-placeholder.png";
-    }}
-    className="w-full h-full object-contain"
-  />
-</div>
+          <img
+  src={
+    mentor?.profile_image
+      ? mentor.profile_image.startsWith("http")
+        ? mentor.profile_image
+        : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
+      : "/mentor-placeholder.png"
+  }
+  alt={mentor?.name || "Mentor"}
+  onError={(e) => {
+    console.log("Mentor image failed:", e.currentTarget.src);
+    e.currentTarget.src = "/mentor-placeholder.png";
+  }}
+  className="w-44 h-44 rounded-full object-cover border-4 border-blue-600"
+/>
 
           <div>
 
