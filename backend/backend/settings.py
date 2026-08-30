@@ -53,21 +53,17 @@ ALLOWED_HOSTS = [
 
 if not DEBUG:
 
-    # Render runs behind a proxy/load balancer.
     SECURE_PROXY_SSL_HEADER = (
         "HTTP_X_FORWARDED_PROTO",
         "https",
     )
 
-    # Redirect HTTP -> HTTPS
     SECURE_SSL_REDIRECT = True
 
-    # HTTP Strict Transport Security
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-    # Security headers
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
@@ -75,7 +71,6 @@ if not DEBUG:
 
     SECURE_REFERRER_POLICY = "same-origin"
 
-    # Secure cookies
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
@@ -100,6 +95,10 @@ INSTALLED_APPS = [
     "corsheaders",
     "channels",
 
+    # Cloudinary
+    "cloudinary",
+    "cloudinary_storage",
+
     # Mentora Apps
     "accounts",
     "students",
@@ -122,31 +121,22 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
 
-    # CORS
     "corsheaders.middleware.CorsMiddleware",
 
-    # Security
     "django.middleware.security.SecurityMiddleware",
 
-    # Static files
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
-    # Sessions
     "django.contrib.sessions.middleware.SessionMiddleware",
 
-    # Common
     "django.middleware.common.CommonMiddleware",
 
-    # CSRF
     "django.middleware.csrf.CsrfViewMiddleware",
 
-    # Authentication
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 
-    # Messages
     "django.contrib.messages.middleware.MessageMiddleware",
 
-    # Clickjacking protection
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -182,11 +172,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
 
             ],
-
         },
-
     },
-
 ]
 
 
@@ -201,19 +188,6 @@ ASGI_APPLICATION = "backend.asgi.application"
 
 # =========================================================
 # DATABASE
-# =========================================================
-#
-# Production:
-#   DATABASE_URL available -> use it
-#
-# Otherwise:
-#   DB_NAME
-#   DB_USER
-#   DB_PASSWORD
-#   DB_HOST
-#   DB_PORT
-#
-# Supports local MySQL and Aiven/Render.
 # =========================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -267,9 +241,7 @@ else:
             "OPTIONS": {
                 "charset": "utf8mb4",
             },
-
         }
-
     }
 
 
@@ -305,7 +277,6 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME":
             "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
-
 ]
 
 
@@ -320,7 +291,6 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
 
     ),
-
 }
 
 
@@ -343,7 +313,6 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": (
         "Bearer",
     ),
-
 }
 
 
@@ -361,12 +330,53 @@ USE_TZ = True
 
 
 # =========================================================
+# CLOUDINARY
+# =========================================================
+#
+# Cloudinary environment variables:
+#
+# CLOUDINARY_CLOUD_NAME
+# CLOUDINARY_API_KEY
+# CLOUDINARY_API_SECRET
+#
+# =========================================================
+
+CLOUDINARY_STORAGE = {
+
+    "CLOUD_NAME": os.getenv(
+        "CLOUDINARY_CLOUD_NAME"
+    ),
+
+    "API_KEY": os.getenv(
+        "CLOUDINARY_API_KEY"
+    ),
+
+    "API_SECRET": os.getenv(
+        "CLOUDINARY_API_SECRET"
+    ),
+
+}
+
+
+# =========================================================
+# CLOUDINARY VALIDATION
+# =========================================================
+
+if not CLOUDINARY_STORAGE["CLOUD_NAME"]:
+    print("WARNING: CLOUDINARY_CLOUD_NAME is not configured.")
+
+if not CLOUDINARY_STORAGE["API_KEY"]:
+    print("WARNING: CLOUDINARY_API_KEY is not configured.")
+
+if not CLOUDINARY_STORAGE["API_SECRET"]:
+    print("WARNING: CLOUDINARY_API_SECRET is not configured.")
+
+
+# =========================================================
 # MEDIA FILES
 # =========================================================
 
 MEDIA_URL = "/media/"
-
-MEDIA_ROOT = BASE_DIR / "media"
 
 
 # =========================================================
@@ -379,25 +389,26 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # =========================================================
-# WHITENOISE
+# STORAGE
 # =========================================================
 
 STORAGES = {
 
+    # User uploaded files -> Cloudinary
     "default": {
 
         "BACKEND":
-            "django.core.files.storage.FileSystemStorage",
+            "cloudinary_storage.storage.MediaCloudinaryStorage",
 
     },
 
+    # Django static files -> WhiteNoise
     "staticfiles": {
 
         "BACKEND":
             "whitenoise.storage.CompressedManifestStaticFilesStorage",
 
     },
-
 }
 
 
@@ -417,10 +428,9 @@ CORS_ALLOWED_ORIGINS = [
     # Old Vercel domain
     "https://mentora-mauve.vercel.app",
 
-    # Production domain
+    # Production
     "https://mentorazone.com",
     "https://www.mentorazone.com",
-
 ]
 
 
@@ -430,20 +440,19 @@ CORS_ALLOWED_ORIGINS = [
 
 CSRF_TRUSTED_ORIGINS = [
 
-    # Local development
+    # Local
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 
-    # Old Vercel domain
+    # Old Vercel
     "https://mentora-mauve.vercel.app",
 
-    # Production domain
+    # Production
     "https://mentorazone.com",
     "https://www.mentorazone.com",
 
-    # Render backend
+    # Render Backend
     "https://mentora-backend-rl2k.onrender.com",
-
 ]
 
 
@@ -478,7 +487,6 @@ CHANNEL_LAYERS = {
             "channels.layers.InMemoryChannelLayer",
 
     },
-
 }
 
 
@@ -499,18 +507,27 @@ RAZORPAY_KEY_SECRET = os.getenv(
 # EMAIL CONFIGURATION
 # =========================================================
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+)
 
 EMAIL_HOST = "smtp.gmail.com"
+
 EMAIL_PORT = 587
 
 EMAIL_USE_TLS = True
+
 EMAIL_USE_SSL = False
 
 EMAIL_TIMEOUT = 20
 
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+EMAIL_HOST_USER = os.getenv(
+    "EMAIL_HOST_USER"
+)
+
+EMAIL_HOST_PASSWORD = os.getenv(
+    "EMAIL_HOST_PASSWORD"
+)
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
@@ -519,4 +536,6 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 # DEFAULT PRIMARY KEY
 # =========================================================
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = (
+    "django.db.models.BigAutoField"
+)
