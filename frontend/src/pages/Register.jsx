@@ -52,13 +52,31 @@ function Register() {
   // =========================
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+  const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  // Expertise: maximum 20 words
+  if (name === "expertise") {
+    const words = value.trim().split(/\s+/).filter(Boolean);
+
+    if (words.length > 5) {
+      return;
+    }
+  }
+
+  // About: maximum 7 words
+  if (name === "about") {
+    const words = value.trim().split(/\s+/).filter(Boolean);
+
+    if (words.length > 7) {
+      return;
+    }
+  }
+
+  setFormData((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+};
 
   // =========================
   // IMAGE CHANGE
@@ -440,14 +458,20 @@ function Register() {
               {/* EXPERTISE */}
 
               <input
-                type="text"
-                name="expertise"
-                placeholder="Expertise e.g. Coding,Mentorship, Guidance,Future Planning,Support"
-                value={formData.expertise}
-                onChange={handleChange}
-                className="border border-gray-300 p-3 rounded-lg w-full mb-4 outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
+  type="text"
+  name="expertise"
+  placeholder="Expertise e.g. Python, Django, React, Career Guidance"
+  value={formData.expertise}
+  onChange={handleChange}
+  className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:ring-2 focus:ring-blue-500"
+  required
+/>
+
+<p className="text-xs text-gray-500 mb-4 text-right">
+  {formData.expertise.trim()
+    ? formData.expertise.trim().split(/\s+/).length
+    : 0}/5 words
+</p>
 
               {/* EXPERIENCE */}
 
@@ -490,14 +514,20 @@ function Register() {
               {/* ABOUT */}
 
               <textarea
-                name="about"
-                placeholder="Tell students about yourself..."
-                value={formData.about}
-                onChange={handleChange}
-                rows="4"
-                className="border border-gray-300 p-3 rounded-lg w-full mb-4 resize-none outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
+  name="about"
+  placeholder="Tell students about yourself..."
+  value={formData.about}
+  onChange={handleChange}
+  rows="5"
+  className="border border-gray-300 p-3 rounded-lg w-full resize-none outline-none focus:ring-2 focus:ring-blue-500"
+  required
+/>
+
+<p className="text-xs text-gray-500 mb-4 text-right">
+  {formData.about.trim()
+    ? formData.about.trim().split(/\s+/).length
+    : 0}/10 words
+</p>
 
             </div>
           )}
