@@ -16,9 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import founderImage from "../assets/Ramdas_image.jpeg";
-import narendraImage from "../assets/narendra_team.jpeg";
 import saurabhImage from "../assets/saurabh_team.jpeg";
-import ayushImage from "../assets/ayush_team.jpeg";
 import shivdasImage from "../assets/shivdas_team.jpeg";
 
 function About() {
@@ -641,7 +639,7 @@ function About() {
                 <FaChalkboardTeacher className="text-4xl mx-auto mb-4" />
 
                 <h2 className="text-4xl md:text-5xl font-extrabold">
-                  100+
+                  50+
                 </h2>
 
                 <p className="mt-2 text-blue-100">
@@ -653,7 +651,7 @@ function About() {
                 <FaAward className="text-4xl mx-auto mb-4" />
 
                 <h2 className="text-4xl md:text-5xl font-extrabold">
-                  5000+
+                  50+
                 </h2>
 
                 <p className="mt-2 text-blue-100">
@@ -707,7 +705,7 @@ function About() {
 
     {/* TEAM MEMBERS */}
 
-    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto justify-items-center">
 
 
       {/* =================================================
@@ -761,52 +759,6 @@ function About() {
         </p>
 
       </div>
-      <div
-        className="
-          bg-white
-          rounded-3xl
-          shadow-lg
-          p-8
-          text-center
-          border
-          border-gray-100
-          hover:-translate-y-2
-          hover:shadow-xl
-          transition
-          duration-300
-        "
-      >
-
-        <img
-          src={narendraImage}
-          className="
-            w-36
-            h-36
-            rounded-full
-            mx-auto
-            mb-6
-            object-cover
-            object-top
-            border-4
-            border-blue-100
-            shadow-lg
-          "
-          alt="Narendra - Environment, Forest & Climate Change Department"
-        />
-
-        <h3 className="text-2xl font-bold">
-          SI Narendra Patel
-        </h3>
-
-        <p className="text-blue-600 font-semibold mt-2">
-                  Environment, Forest & Climate Change Department
-        </p>
-
-        <p className="text-gray-500 text-sm mt-4 leading-6">
-         Dedicated law enforcement Sub-Inspector mentoring aspirants in competitive exam preparation, physical training, and disciplined career building.
-        </p>
-
-      </div>  
       {/* =================================================
           SAURABH SHARMA
       ================================================== */}
@@ -858,60 +810,6 @@ function About() {
         </p>
 
       </div>
-
-
-      {/* =================================================
-          AYUSH
-      ================================================== */}
-
-      <div
-        className="
-          bg-white
-          rounded-3xl
-          shadow-lg
-          p-8
-          text-center
-          border
-          border-gray-100
-          hover:-translate-y-2
-          hover:shadow-xl
-          transition
-          duration-300
-        "
-      >
-
-        <img
-          src={ayushImage}
-          className="
-            w-36
-            h-36
-            rounded-full
-            mx-auto
-            mb-6
-            object-cover
-            border-4
-            border-cyan-100
-            shadow-lg
-          "
-          alt="Ayush - Full Stack Developer"
-        />
-
-        <h3 className="text-2xl font-bold">
-          Ayush Saini
-        </h3>
-
-        <p className="text-blue-600 font-semibold mt-2">
-          Full Stack Developer
-        </p>
-
-        <p className="text-gray-500 text-sm mt-4 leading-6">
-          Working on full stack development and helping build
-          scalable and user-friendly solutions for Mentorazone.
-        </p>
-
-      </div>
-
-
       {/* =================================================
           SHIVDAS
       ================================================== */}
