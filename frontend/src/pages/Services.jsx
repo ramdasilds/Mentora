@@ -398,21 +398,21 @@ function Services() {
 
               <StatCard
                 icon={FaUsers}
-                number="10,000+"
+                number="1000+"
                 label="Students Mentored"
                 color="blue"
               />
 
               <StatCard
                 icon={FaGraduationCap}
-                number="500+"
+                number="50+"
                 label="Expert Mentors"
                 color="purple"
               />
 
               <StatCard
                 icon={FaCode}
-                number="200+"
+                number="100+"
                 label="Skills Covered"
                 color="green"
               />

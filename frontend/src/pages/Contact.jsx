@@ -155,26 +155,73 @@ function Contact() {
   // ==========================================
 
   const ContactCard = ({
-    icon: Icon,
-    title,
-    content,
-    iconColor,
-  }) => (
-    <div className="bg-white rounded-2xl shadow-lg p-8 text-center hover:shadow-xl transition-shadow duration-300">
-      <Icon
-        className={`text-5xl ${iconColor} mx-auto mb-5`}
-        aria-hidden="true"
-      />
+  icon: Icon,
+  title,
+  content,
+  iconColor,
+}) => (
+  <div
+    className="
+      group
+      bg-white
+      rounded-2xl
+      shadow-lg
+      p-8
+      text-center
+      border
+      border-gray-100
 
-      <h2 className="text-xl font-bold mb-3">
-        {title}
-      </h2>
+      hover:bg-gradient-to-br
+      hover:from-blue-300
+      hover:to-indigo-700
+      hover:border-blue-300
+      hover:shadow-2xl
+      hover:-translate-y-2
 
-      <p className="text-gray-600">
-        {content}
-      </p>
-    </div>
-  );
+      transition-all
+      duration-300
+    "
+  >
+    <Icon
+      className={`
+        text-5xl
+        ${iconColor}
+        mx-auto
+        mb-5
+        group-hover:text-white
+        group-hover:scale-110
+        transition-all
+        duration-300
+      `}
+      aria-hidden="true"
+    />
+
+    <h2
+      className="
+        text-xl
+        font-bold
+        mb-3
+        text-gray-900
+        group-hover:text-white
+        transition-colors
+        duration-300
+      "
+    >
+      {title}
+    </h2>
+
+    <p
+      className="
+        text-gray-600
+        group-hover:text-blue-50
+        transition-colors
+        duration-300
+      "
+    >
+      {content}
+    </p>
+  </div>
+);
 
   // ==========================================
   // SOCIAL BUTTON

@@ -1,11 +1,11 @@
 function Stats() {
   const stats = [
     {
-      number: "10,000+",
+      number: "1000+",
       title: "Students",
     },
     {
-      number: "500+",
+      number: "50+",
       title: "Mentors",
     },
     {

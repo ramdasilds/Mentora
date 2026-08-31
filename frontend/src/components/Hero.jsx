@@ -78,13 +78,13 @@ function Hero() {
 
               <div className="mt-6 sm:mt-8 space-y-5 sm:space-y-6">
 
-                {/* Python */}
+                {/* Career Guidance */}
 
                 <div>
 
                   <div className="flex justify-between items-center text-gray-700 text-sm sm:text-base">
 
-                    <span>Python</span>
+                    <span>Career Guidance</span>
 
                     <span className="font-semibold">
                       90%
@@ -100,13 +100,13 @@ function Hero() {
 
                 </div>
 
-                {/* React */}
+                {/* Coding */}
 
                 <div>
 
                   <div className="flex justify-between items-center text-gray-700 text-sm sm:text-base">
 
-                    <span>React</span>
+                    <span>Coding</span>
 
                     <span className="font-semibold">
                       75%
