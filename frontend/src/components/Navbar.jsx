@@ -84,34 +84,38 @@ const Navbar = () => {
   // PREMIUM MOBILE NAV STYLE
   // =====================================================
   const mobileNavClass = ({ isActive }) =>
-    `
-      flex
-      items-center
-      px-4
-      py-3
-      rounded-xl
-      font-bold
-      transition-all
-      duration-300
-      ease-out
-      transform
-      ${
-        isActive
-          ? `
-            bg-blue-100
-            text-blue-900
-            shadow-lg
-            translate-x-1
-          `
-          : `
-            text-gray-700
-            hover:bg-blue-200
-            hover:text-blue-900
-            hover:shadow-xl
-            hover:translate-x-1
-          `
-      }
-    `;
+  `
+    flex
+    items-center
+    px-4
+    py-3
+    rounded-xl
+    font-bold
+    transition-all
+    duration-200
+    ease-out
+    transform
+    ${
+      isActive
+        ? `
+          bg-blue-200
+          text-blue-900
+          shadow-xl
+          -translate-y-1
+        `
+        : `
+          text-gray-700
+          hover:bg-blue-200
+          hover:text-blue-900
+          hover:shadow-xl
+          hover:-translate-y-1
+          active:bg-blue-300
+          active:text-blue-950
+          active:shadow-2xl
+          active:-translate-y-1
+        `
+    }
+  `;
 
   return (
     <>
