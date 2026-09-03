@@ -1,54 +1,745 @@
-import { useState, useContext, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, Eye } from "lucide-react";
-import logo from "../assets/mentora_logo.png";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
-import { AuthContext } from "../context/AuthContext";
+import mentoraLogo from "../assets/mentora_logo.png";
 
-function Navbar() {
-  const { user, isAuthenticated, logout } = useContext(AuthContext);
+const Navbar = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // ==========================================
-  // VISITOR COUNT
-  // ==========================================
-
   const [visitorCount, setVisitorCount] = useState(0);
 
+  const isRegistered = user?.isRegistered || false;
+
+  // =========================
+  // Visitor Count
+  // =========================
   useEffect(() => {
     const fetchVisitorCount = async () => {
       try {
         const response = await api.get("visitors/count/");
-        setVisitorCount(response.data.count);
+        setVisitorCount(response.data.count || 0);
       } catch (error) {
-        console.error("Visitor Count Error:", error);
+        console.error("Visitor count error:", error);
       }
     };
 
     fetchVisitorCount();
   }, []);
 
-  // ==========================================
-  // REGISTERED CHECK
-  // ==========================================
-
-  const isRegistered = user?.isRegistered || false;
-
-  // ==========================================
-  // CLOSE MOBILE MENU
-  // ==========================================
-
+  // =========================
+  // Close Mobile Menu
+  // =========================
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
 
+  // =========================
+  // Logout
+  // =========================
+  const handleLogout = () => {
+    logout();
+    closeMobileMenu();
+    navigate("/");
+  };
+
+  // =====================================================
+  // PREMIUM DESKTOP NAV STYLE
+  // =====================================================
+  const desktopNavClass = ({ isActive }) =>
+    `
+      relative
+      inline-flex
+      items-center
+      px-3
+      py-2
+      rounded-xl
+      font-bold
+      text-sm
+      transition-all
+      duration-300
+      ease-out
+      transform
+      ${
+        isActive
+          ? `
+            text-blue-900
+            bg-blue-100
+            shadow-lg
+            -translate-y-0.5
+          `
+          : `
+            text-gray-700
+            hover:text-blue-900
+            hover:bg-blue-200
+            hover:shadow-xl
+            hover:-translate-y-1
+          `
+      }
+    `;
+
+  // =====================================================
+  // PREMIUM MOBILE NAV STYLE
+  // =====================================================
+  const mobileNavClass = ({ isActive }) =>
+    `
+      flex
+      items-center
+      px-4
+      py-3
+      rounded-xl
+      font-bold
+      transition-all
+      duration-300
+      ease-out
+      transform
+      ${
+        isActive
+          ? `
+            bg-blue-100
+            text-blue-900
+            shadow-lg
+            translate-x-1
+          `
+          : `
+            text-gray-700
+            hover:bg-blue-200
+            hover:text-blue-900
+            hover:shadow-xl
+            hover:translate-x-1
+          `
+      }
+    `;
+
   return (
     <>
       {/* =====================================================
-          RUNNING NAVBAR ANIMATION
-      ===================================================== */}
+          PREMIUM MAIN NAVBAR
+      ====================================================== */}
+      <nav
+        className="
+          bg-white/95
+          backdrop-blur-md
+          shadow-lg
+          border-b
+          border-gray-100
+          sticky
+          top-0
+          z-50
+        "
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
+          <div className="flex justify-between items-center h-20">
+
+            {/* =================================================
+                PREMIUM LOGO
+            ================================================= */}
+            <Link
+              to="/"
+              className="
+                flex
+                items-center
+                gap-2
+                flex-shrink-0
+                group
+                transition-all
+                duration-300
+                hover:-translate-y-1
+                hover:drop-shadow-lg
+              "
+            >
+              <img
+                src={mentoraLogo}
+                alt="MentoraZone Logo"
+                className="
+                  h-11
+                  w-11
+                  object-contain
+                  transition-all
+                  duration-300
+                  group-hover:scale-110
+                "
+              />
+
+              <div
+                className="
+                  text-2xl
+                  font-extrabold
+                  tracking-tight
+                  text-blue-600
+                  transition-all
+                  duration-300
+                  group-hover:text-blue-800
+                "
+              >
+                Mentora
+                <span className="text-gray-800">
+                  Zone
+                </span>
+              </div>
+            </Link>
+
+            {/* =================================================
+                DESKTOP MENU
+            ================================================= */}
+            <div className="hidden md:flex items-center gap-2">
+
+              {/* HOME */}
+              <NavLink
+                to="/"
+                end
+                className={desktopNavClass}
+              >
+                Home
+              </NavLink>
+
+              {/* ABOUT */}
+              <NavLink
+                to="/about"
+                className={desktopNavClass}
+              >
+                About
+              </NavLink>
+
+              {/* SERVICES */}
+              <NavLink
+                to="/services"
+                className={desktopNavClass}
+              >
+                Services
+              </NavLink>
+
+              {/* MENTORS */}
+              <NavLink
+                to="/mentors"
+                className={desktopNavClass}
+              >
+                Mentors
+              </NavLink>
+
+              {/* =================================================
+                  BOOK MENTOR
+                  LOGIN + REGISTRATION REQUIRED
+              ================================================== */}
+              {isAuthenticated && isRegistered ? (
+                <NavLink
+                  to="/book-mentor"
+                  className={desktopNavClass}
+                >
+                  Book Mentor
+                </NavLink>
+              ) : (
+                <span
+                  className="
+                    inline-flex
+                    items-center
+                    px-3
+                    py-2
+                    rounded-xl
+                    text-sm
+                    font-bold
+                    text-gray-400
+                    cursor-not-allowed
+                  "
+                  title="Please login and complete registration to book a mentor"
+                >
+                  Book Mentor
+                </span>
+              )}
+
+              {/* CONTACT */}
+              <NavLink
+                to="/contact"
+                className={desktopNavClass}
+              >
+                Contact
+              </NavLink>
+
+              {/* DASHBOARD */}
+              {isAuthenticated && isRegistered && (
+                <NavLink
+                  to="/student-dashboard"
+                  className={desktopNavClass}
+                >
+                  Dashboard
+                </NavLink>
+              )}
+            </div>
+
+            {/* =================================================
+                DESKTOP RIGHT SIDE
+            ================================================= */}
+            <div className="hidden md:flex items-center gap-3">
+
+              {/* Visitor Count */}
+              <div
+                className="
+                  px-3
+                  py-2
+                  rounded-xl
+                  bg-gray-50
+                  border
+                  border-gray-100
+                  text-xs
+                  font-bold
+                  text-gray-500
+                  shadow-sm
+                "
+              >
+                Visitors:{" "}
+                <span className="text-blue-700">
+                  {visitorCount}
+                </span>
+              </div>
+
+              {/* NOT LOGGED IN */}
+              {!isAuthenticated ? (
+                <>
+                  {/* LOGIN */}
+                  <Link
+                    to="/login"
+                    className="
+                      px-3
+                      py-2
+                      rounded-xl
+                      text-blue-700
+                      font-bold
+                      transition-all
+                      duration-300
+                      hover:text-blue-900
+                      hover:bg-blue-200
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                    "
+                  >
+                    Login
+                  </Link>
+
+                  {/* REGISTER */}
+                  <Link
+                    to="/register"
+                    className="
+                      px-5
+                      py-2.5
+                      rounded-xl
+                      bg-blue-700
+                      text-white
+                      font-bold
+                      shadow-md
+                      transition-all
+                      duration-300
+                      hover:bg-blue-900
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                      active:translate-y-0
+                    "
+                  >
+                    Register
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {/* USER NAME */}
+                  <div
+                    className="
+                      flex
+                      items-center
+                      gap-2
+                      px-3
+                      py-2
+                      rounded-xl
+                      bg-gray-50
+                      shadow-sm
+                    "
+                  >
+                    <span className="font-bold text-gray-700">
+                      {user?.first_name ||
+                        user?.username ||
+                        user?.email}
+                    </span>
+
+                    {isRegistered && (
+                      <span
+                        className="text-green-600 text-sm font-bold"
+                        title="Registration completed"
+                      >
+                        ✓
+                      </span>
+                    )}
+                  </div>
+
+                  {/* COMPLETE REGISTRATION */}
+                  {!isRegistered && (
+                    <Link
+                      to="/register"
+                      state={{ fromBooking: true }}
+                      className="
+                        px-3
+                        py-2
+                        rounded-xl
+                        text-orange-700
+                        font-bold
+                        transition-all
+                        duration-300
+                        hover:text-orange-900
+                        hover:bg-orange-100
+                        hover:shadow-xl
+                        hover:-translate-y-1
+                      "
+                    >
+                      Complete Registration
+                    </Link>
+                  )}
+
+                  {/* LOGOUT */}
+                  <button
+                    onClick={handleLogout}
+                    className="
+                      px-3
+                      py-2
+                      rounded-xl
+                      text-red-700
+                      font-bold
+                      transition-all
+                      duration-300
+                      hover:text-red-900
+                      hover:bg-red-100
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                    "
+                  >
+                    Logout
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* =================================================
+                MOBILE MENU BUTTON
+            ================================================= */}
+            <button
+              onClick={() =>
+                setMobileMenuOpen(!mobileMenuOpen)
+              }
+              className="
+                md:hidden
+                w-11
+                h-11
+                flex
+                items-center
+                justify-center
+                rounded-xl
+                bg-gray-50
+                text-gray-700
+                text-2xl
+                font-bold
+                shadow-md
+                transition-all
+                duration-300
+                hover:bg-blue-200
+                hover:text-blue-900
+                hover:shadow-xl
+                hover:-translate-y-1
+              "
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? "✕" : "☰"}
+            </button>
+          </div>
+        </div>
+
+        {/* =====================================================
+            MOBILE MENU
+        ====================================================== */}
+        {mobileMenuOpen && (
+          <div
+            className="
+              md:hidden
+              bg-white
+              border-t
+              border-gray-100
+              shadow-xl
+            "
+          >
+            <div className="px-4 py-5 flex flex-col gap-2">
+
+              {/* HOME */}
+              <NavLink
+                to="/"
+                end
+                onClick={closeMobileMenu}
+                className={mobileNavClass}
+              >
+                Home
+              </NavLink>
+
+              {/* ABOUT */}
+              <NavLink
+                to="/about"
+                onClick={closeMobileMenu}
+                className={mobileNavClass}
+              >
+                About
+              </NavLink>
+
+              {/* SERVICES */}
+              <NavLink
+                to="/services"
+                onClick={closeMobileMenu}
+                className={mobileNavClass}
+              >
+                Services
+              </NavLink>
+
+              {/* MENTORS */}
+              <NavLink
+                to="/mentors"
+                onClick={closeMobileMenu}
+                className={mobileNavClass}
+              >
+                Mentors
+              </NavLink>
+
+              {/* BOOK MENTOR */}
+              {isAuthenticated && isRegistered ? (
+                <NavLink
+                  to="/book-mentor"
+                  onClick={closeMobileMenu}
+                  className={mobileNavClass}
+                >
+                  Book Mentor
+                </NavLink>
+              ) : (
+                <div
+                  className="
+                    px-4
+                    py-3
+                    rounded-xl
+                    text-gray-400
+                    font-bold
+                    cursor-not-allowed
+                  "
+                  title="Please login and complete registration to book a mentor"
+                >
+                  Book Mentor
+                </div>
+              )}
+
+              {/* CONTACT */}
+              <NavLink
+                to="/contact"
+                onClick={closeMobileMenu}
+                className={mobileNavClass}
+              >
+                Contact
+              </NavLink>
+
+              {/* DASHBOARD */}
+              {isAuthenticated && isRegistered && (
+                <NavLink
+                  to="/student-dashboard"
+                  onClick={closeMobileMenu}
+                  className={mobileNavClass}
+                >
+                  Dashboard
+                </NavLink>
+              )}
+
+              {/* =================================================
+                  VISITOR COUNT
+              ================================================= */}
+              <div
+                className="
+                  px-4
+                  py-3
+                  mt-3
+                  rounded-xl
+                  bg-gray-50
+                  border
+                  border-gray-100
+                  text-sm
+                  font-bold
+                  text-gray-500
+                  shadow-sm
+                "
+              >
+                Visitors:{" "}
+                <span className="text-blue-700">
+                  {visitorCount}
+                </span>
+              </div>
+
+              {/* =================================================
+                  MOBILE AUTH
+              ================================================= */}
+              {!isAuthenticated ? (
+                <div className="flex flex-col gap-2 pt-2">
+
+                  {/* LOGIN */}
+                  <Link
+                    to="/login"
+                    onClick={closeMobileMenu}
+                    className="
+                      px-4
+                      py-3
+                      rounded-xl
+                      text-blue-700
+                      font-bold
+                      hover:text-blue-900
+                      hover:bg-blue-200
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                      transition-all
+                      duration-300
+                    "
+                  >
+                    Login
+                  </Link>
+
+                  {/* REGISTER */}
+                  <Link
+                    to="/register"
+                    onClick={closeMobileMenu}
+                    className="
+                      px-4
+                      py-3
+                      rounded-xl
+                      bg-blue-700
+                      text-white
+                      font-bold
+                      text-center
+                      shadow-md
+                      hover:bg-blue-900
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                      transition-all
+                      duration-300
+                    "
+                  >
+                    Register
+                  </Link>
+
+                </div>
+              ) : (
+                <div className="pt-3 mt-2 border-t border-gray-100">
+
+                  {/* USER */}
+                  <div
+                    className="
+                      px-4
+                      py-3
+                      rounded-xl
+                      bg-gray-50
+                      shadow-sm
+                    "
+                  >
+                    <div className="font-bold text-gray-700">
+                      {user?.first_name ||
+                        user?.username ||
+                        user?.email}
+                    </div>
+
+                    {isRegistered && (
+                      <div className="text-sm text-green-600 mt-1 font-bold">
+                        ✓ Registration completed
+                      </div>
+                    )}
+                  </div>
+
+                  {/* COMPLETE REGISTRATION */}
+                  {!isRegistered && (
+                    <Link
+                      to="/register"
+                      state={{ fromBooking: true }}
+                      onClick={closeMobileMenu}
+                      className="
+                        block
+                        px-4
+                        py-3
+                        mt-2
+                        rounded-xl
+                        text-orange-700
+                        font-bold
+                        hover:text-orange-900
+                        hover:bg-orange-100
+                        hover:shadow-xl
+                        hover:-translate-y-1
+                        transition-all
+                        duration-300
+                      "
+                    >
+                      Complete Registration
+                    </Link>
+                  )}
+
+                  {/* LOGOUT */}
+                  <button
+                    onClick={handleLogout}
+                    className="
+                      w-full
+                      text-left
+                      px-4
+                      py-3
+                      mt-2
+                      rounded-xl
+                      text-red-700
+                      font-bold
+                      hover:text-red-900
+                      hover:bg-red-100
+                      hover:shadow-xl
+                      hover:-translate-y-1
+                      transition-all
+                      duration-300
+                    "
+                  >
+                    Logout
+                  </button>
+
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* =====================================================
+          PREMIUM RUNNING ANNOUNCEMENT
+      ====================================================== */}
+      <div
+        className="
+          overflow-hidden
+          bg-gradient-to-r
+          from-blue-800
+          via-blue-700
+          to-indigo-800
+          text-white
+          shadow-md
+        "
+      >
+        <div
+          className="
+            mentorazone-running-menu
+            whitespace-nowrap
+            py-2.5
+            text-base
+            font-extrabold
+            tracking-wide
+          "
+        >
+          🚀 Welcome to MentoraZone &nbsp; | &nbsp;
+          Connect with Expert Mentors &nbsp; | &nbsp;
+          Learn • Grow • Succeed &nbsp; | &nbsp;
+          Book Your Mentor Today &nbsp; | &nbsp;
+          🚀 Welcome to MentoraZone
+        </div>
+      </div>
+
+      {/* =====================================================
+          RUNNING MENU CSS
+      ====================================================== */}
       <style>
         {`
           @keyframes mentorazone-navbar-scroll {
@@ -82,631 +773,8 @@ function Navbar() {
           }
         `}
       </style>
-
-      <nav className="bg-white shadow-md sticky top-0 z-50">
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          {/* =================================================
-              DESKTOP HEADER
-          ================================================= */}
-
-          <div className="h-20 flex items-center justify-between gap-4">
-
-            {/* ================= LOGO ================= */}
-
-            <Link
-              to="/"
-              onClick={closeMobileMenu}
-              className="flex items-center gap-2 flex-shrink-0"
-            >
-              <img
-                src={logo}
-                alt="Mentorazone"
-                className="h-10 sm:h-12 w-auto"
-              />
-
-              <span className="text-xl sm:text-2xl font-bold text-blue-600 whitespace-nowrap">
-                Mentorazone
-              </span>
-            </Link>
-
-            {/* =================================================
-                DESKTOP RUNNING MENU
-            ================================================= */}
-
-            <div
-              className="
-                hidden
-                lg:block
-                flex-1
-                overflow-hidden
-                mx-3
-                xl:mx-5
-              "
-            >
-
-              <div
-                className="
-                  mentorazone-running-menu
-                  flex
-                  items-center
-                  justify-center
-                  gap-8
-                  whitespace-nowrap
-                  text-[16px]
-                  xl:text-[17px]
-                  font-semibold
-                  w-max
-                "
-              >
-
-                {/* HOME */}
-
-                <Link
-                  to="/"
-                  className="text-gray-700 hover:text-blue-600 transition"
-                >
-                  Home
-                </Link>
-
-                {/* ABOUT */}
-
-                <Link
-                  to="/about"
-                  className="text-gray-700 hover:text-blue-600 transition"
-                >
-                  About
-                </Link>
-
-                {/* SERVICES */}
-
-                <Link
-                  to="/services"
-                  className="text-gray-700 hover:text-blue-600 transition"
-                >
-                  Services
-                </Link>
-
-                {/* MENTORS */}
-
-                {isAuthenticated && isRegistered ? (
-                  <Link
-                    to="/mentors"
-                    className="text-blue-600 hover:text-blue-700 transition"
-                  >
-                    Mentors
-                  </Link>
-                ) : (
-                  <span
-                    className="text-gray-400 cursor-not-allowed"
-                    title="Please register to view mentors"
-                  >
-                    Mentors
-                  </span>
-                )}
-
-                {/* BOOK MENTOR */}
-
-                {isAuthenticated && isRegistered && (
-                  <Link
-                    to="/book-mentor"
-                    className="text-orange-600 hover:text-orange-700 transition"
-                  >
-                    Book Mentor
-                  </Link>
-                )}
-
-                {/* CONTACT */}
-
-                <Link
-                  to="/contact"
-                  className="text-gray-700 hover:text-blue-600 transition"
-                >
-                  Contact
-                </Link>
-
-                {/* DASHBOARD */}
-
-                {isAuthenticated && isRegistered && (
-                  <Link
-                    to="/student-dashboard"
-                    className="text-purple-600 hover:text-purple-700 transition"
-                  >
-                    Dashboard
-                  </Link>
-                )}
-
-              </div>
-
-            </div>
-
-            {/* =================================================
-                DESKTOP RIGHT SIDE
-            ================================================= */}
-
-            <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-
-              {/* ================= VISITOR COUNT ================= */}
-
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-1.5
-                  bg-blue-50
-                  border
-                  border-blue-100
-                  text-blue-700
-                  px-3
-                  py-2
-                  rounded-xl
-                  text-sm
-                  font-semibold
-                  whitespace-nowrap
-                "
-                title="Total unique visitors"
-              >
-
-                <Eye size={17} />
-
-                <span>
-                  Visitors:
-                </span>
-
-                <span className="font-bold">
-                  {visitorCount !== null
-                    ? visitorCount.toLocaleString()
-                    : "..."}
-                </span>
-
-              </div>
-
-              {/* ================= AUTH ================= */}
-
-              {!isAuthenticated ? (
-                <>
-                  {/* LOGIN */}
-
-                  <Link
-                    to="/login"
-                    className="
-                      border-2
-                      border-blue-600
-                      text-blue-600
-                      px-5
-                      py-2
-                      rounded-xl
-                      font-semibold
-                      hover:bg-blue-600
-                      hover:text-white
-                      transition
-                      whitespace-nowrap
-                    "
-                  >
-                    Login
-                  </Link>
-
-                  {/* REGISTER */}
-
-                  <Link
-                    to="/register"
-                    className="
-                      bg-gradient-to-r
-                      from-blue-600
-                      to-indigo-700
-                      text-white
-                      px-5
-                      py-2
-                      rounded-xl
-                      font-semibold
-                      hover:scale-105
-                      hover:shadow-lg
-                      transition
-                      whitespace-nowrap
-                    "
-                  >
-                    Register
-                  </Link>
-                </>
-              ) : (
-                <>
-                  {/* USER */}
-
-                  <div className="flex items-center gap-2">
-
-                    <span className="text-sm text-gray-600 max-w-[120px] truncate">
-                      {user?.name || user?.username}
-                    </span>
-
-                    {isRegistered ? (
-                      <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ Verified
-                      </span>
-                    ) : (
-                      <Link
-                        to="/register"
-                        state={{ fromBooking: true }}
-                        className="
-                          bg-yellow-100
-                          text-yellow-700
-                          text-xs
-                          px-2
-                          py-1
-                          rounded-full
-                          whitespace-nowrap
-                        "
-                      >
-                        Complete Registration
-                      </Link>
-                    )}
-
-                  </div>
-
-                  {/* LOGOUT */}
-
-                  <button
-                    onClick={logout}
-                    className="
-                      bg-red-600
-                      hover:bg-red-700
-                      text-white
-                      px-5
-                      py-2
-                      rounded-xl
-                      font-semibold
-                      transition
-                      whitespace-nowrap
-                    "
-                  >
-                    Logout
-                  </button>
-                </>
-              )}
-
-            </div>
-
-            {/* =================================================
-                MOBILE BUTTON
-            ================================================= */}
-
-            <button
-              onClick={() =>
-                setMobileMenuOpen(!mobileMenuOpen)
-              }
-              className="
-                lg:hidden
-                p-2
-                rounded-lg
-                hover:bg-gray-100
-                transition
-                flex-shrink-0
-              "
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <X size={28} />
-              ) : (
-                <Menu size={28} />
-              )}
-            </button>
-
-          </div>
-
-          {/* =================================================
-              MOBILE MENU
-          ================================================= */}
-
-          {mobileMenuOpen && (
-            <div className="lg:hidden border-t bg-white pb-5">
-
-              <div className="flex flex-col gap-1 pt-4">
-
-                {/* HOME */}
-
-                <Link
-                  to="/"
-                  onClick={closeMobileMenu}
-                  className="
-                    px-4
-                    py-3
-                    rounded-lg
-                    text-gray-700
-                    hover:bg-blue-50
-                    hover:text-blue-600
-                    font-semibold
-                  "
-                >
-                  Home
-                </Link>
-
-                {/* ABOUT */}
-
-                <Link
-                  to="/about"
-                  onClick={closeMobileMenu}
-                  className="
-                    px-4
-                    py-3
-                    rounded-lg
-                    text-gray-700
-                    hover:bg-blue-50
-                    hover:text-blue-600
-                    font-semibold
-                  "
-                >
-                  About
-                </Link>
-
-                {/* SERVICES */}
-
-                <Link
-                  to="/services"
-                  onClick={closeMobileMenu}
-                  className="
-                    px-4
-                    py-3
-                    rounded-lg
-                    text-gray-700
-                    hover:bg-blue-50
-                    hover:text-blue-600
-                    font-semibold
-                  "
-                >
-                  Services
-                </Link>
-
-                {/* MENTORS */}
-
-                {isAuthenticated && isRegistered ? (
-                  <Link
-                    to="/mentors"
-                    onClick={closeMobileMenu}
-                    className="
-                      px-4
-                      py-3
-                      rounded-lg
-                      text-blue-600
-                      hover:bg-blue-50
-                      font-semibold
-                    "
-                  >
-                    Mentors
-                  </Link>
-                ) : (
-                  <div
-                    className="
-                      px-4
-                      py-3
-                      rounded-lg
-                      text-gray-400
-                      cursor-not-allowed
-                    "
-                    title="Please register to view mentors"
-                  >
-                    Mentors
-                  </div>
-                )}
-
-                {/* BOOK MENTOR */}
-
-                {isAuthenticated && isRegistered && (
-                  <Link
-                    to="/book-mentor"
-                    onClick={closeMobileMenu}
-                    className="
-                      px-4
-                      py-3
-                      rounded-lg
-                      text-orange-600
-                      hover:bg-orange-50
-                      font-semibold
-                    "
-                  >
-                    Book Mentor
-                  </Link>
-                )}
-
-                {/* CONTACT */}
-
-                <Link
-                  to="/contact"
-                  onClick={closeMobileMenu}
-                  className="
-                    px-4
-                    py-3
-                    rounded-lg
-                    text-gray-700
-                    hover:bg-blue-50
-                    hover:text-blue-600
-                    font-semibold
-                  "
-                >
-                  Contact
-                </Link>
-
-                {/* DASHBOARD */}
-
-                {isAuthenticated && isRegistered && (
-                  <Link
-                    to="/student-dashboard"
-                    onClick={closeMobileMenu}
-                    className="
-                      px-4
-                      py-3
-                      rounded-lg
-                      text-purple-600
-                      hover:bg-purple-50
-                      font-semibold
-                    "
-                  >
-                    Dashboard
-                  </Link>
-                )}
-
-                {/* =================================================
-                    MOBILE VISITOR
-                ================================================= */}
-
-                <div className="border-t mt-3 pt-4 px-4">
-
-                  <div
-                    className="
-                      flex
-                      items-center
-                      justify-center
-                      gap-2
-                      bg-blue-50
-                      border
-                      border-blue-100
-                      text-blue-700
-                      px-4
-                      py-3
-                      rounded-xl
-                      font-semibold
-                      mb-4
-                    "
-                  >
-
-                    <Eye size={18} />
-
-                    <span>
-                      Visitors:
-                    </span>
-
-                    <span className="font-bold">
-                      {visitorCount !== null
-                        ? visitorCount.toLocaleString()
-                        : "..."}
-                    </span>
-
-                  </div>
-
-                  {/* =================================================
-                      MOBILE AUTH
-                  ================================================= */}
-
-                  {!isAuthenticated ? (
-                    <div className="flex flex-col sm:flex-row gap-3">
-
-                      {/* LOGIN */}
-
-                      <Link
-                        to="/login"
-                        onClick={closeMobileMenu}
-                        className="
-                          w-full
-                          text-center
-                          border-2
-                          border-blue-600
-                          text-blue-600
-                          px-5
-                          py-3
-                          rounded-xl
-                          font-semibold
-                          hover:bg-blue-600
-                          hover:text-white
-                          transition
-                        "
-                      >
-                        Login
-                      </Link>
-
-                      {/* REGISTER */}
-
-                      <Link
-                        to="/register"
-                        onClick={closeMobileMenu}
-                        className="
-                          w-full
-                          text-center
-                          bg-gradient-to-r
-                          from-blue-600
-                          to-indigo-700
-                          text-white
-                          px-5
-                          py-3
-                          rounded-xl
-                          font-semibold
-                        "
-                      >
-                        Register
-                      </Link>
-
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-
-                      {/* USER */}
-
-                      <div className="flex items-center justify-between gap-3">
-
-                        <span className="text-gray-700 font-medium truncate">
-                          {user?.name || user?.username}
-                        </span>
-
-                        {isRegistered ? (
-                          <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                            ✓ Verified
-                          </span>
-                        ) : (
-                          <Link
-                            to="/register"
-                            state={{ fromBooking: true }}
-                            onClick={closeMobileMenu}
-                            className="
-                              bg-yellow-100
-                              text-yellow-700
-                              text-xs
-                              px-2
-                              py-1
-                              rounded-full
-                              whitespace-nowrap
-                            "
-                          >
-                            Complete Registration
-                          </Link>
-                        )}
-
-                      </div>
-
-                      {/* LOGOUT */}
-
-                      <button
-                        onClick={() => {
-                          logout();
-                          closeMobileMenu();
-                        }}
-                        className="
-                          w-full
-                          bg-red-600
-                          hover:bg-red-700
-                          text-white
-                          px-5
-                          py-3
-                          rounded-xl
-                          font-semibold
-                          transition
-                        "
-                      >
-                        Logout
-                      </button>
-
-                    </div>
-                  )}
-
-                </div>
-
-              </div>
-
-            </div>
-          )}
-
-        </div>
-
-      </nav>
     </>
   );
-}
+};
 
 export default Navbar;

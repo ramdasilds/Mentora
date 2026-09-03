@@ -65,7 +65,6 @@ function Home() {
       <Features />
       <HowItWorks />
       <WhyChoose />
-      <MentorsSection />
       <Testimonials />
       <Pricing />
       <FAQ />

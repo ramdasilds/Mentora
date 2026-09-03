@@ -693,7 +693,7 @@ function About() {
       </span>
 
       <h2 className="text-4xl md:text-5xl font-extrabold mt-3">
-        Meet Our Team
+        Meet Us
       </h2>
 
       <p className="text-gray-600 mt-4">
@@ -754,8 +754,7 @@ function About() {
         </p>
 
         <p className="text-gray-500 text-sm mt-4 leading-6">
-          Building Mentorazone to help students access practical
-          mentorship and career guidance.
+          Building MentoraZone to empower students with Python, coding, web development, practical mentorship, and career guidance. ⭐
         </p>
 
       </div>
@@ -805,8 +804,7 @@ function About() {
         </p>
 
         <p className="text-gray-500 text-sm mt-4 leading-6">
-          Contributing to the development of Mentorazone and
-          creating a better digital experience for students.
+          Helping students learn web development, strengthen their coding skills, and grow through mentorship.
         </p>
 
       </div>

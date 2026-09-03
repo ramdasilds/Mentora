@@ -1,4 +1,9 @@
-import { createContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useState,
+  useEffect,
+  useContext,
+} from "react";
 
 export const AuthContext = createContext();
 
@@ -7,7 +12,7 @@ export function AuthProvider({ children }) {
   // =========================
   // STATE - USER DATA
   // =========================
-  
+
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -23,46 +28,61 @@ export function AuthProvider({ children }) {
     if (accessToken && userData) {
       try {
         const parsedUser = JSON.parse(userData);
+
         setUser(parsedUser);
         setIsAuthenticated(true);
       } catch (error) {
         console.error("Error parsing user data:", error);
+
         localStorage.removeItem("userData");
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+
+        setUser(null);
+        setIsAuthenticated(false);
       }
     }
+
     setLoading(false);
   }, []);
 
   // =========================
-  // LOGIN - Updated
+  // LOGIN
   // =========================
 
   const login = (access, refresh, userData) => {
-    
+
     // Save tokens
     localStorage.setItem("access", access);
     localStorage.setItem("refresh", refresh);
 
-    // 🔥 IMPORTANT: Save complete user data with registration status
+    // Save complete user data
     const userWithStatus = {
       ...userData,
-      isRegistered: userData?.isRegistered || false,  // Default false
-      token: access
+      isRegistered: userData?.isRegistered || false,
+      token: access,
     };
 
-    localStorage.setItem("userData", JSON.stringify(userWithStatus));
+    localStorage.setItem(
+      "userData",
+      JSON.stringify(userWithStatus)
+    );
 
     setUser(userWithStatus);
     setIsAuthenticated(true);
 
-    return { success: true, user: userWithStatus };
+    return {
+      success: true,
+      user: userWithStatus,
+    };
   };
 
   // =========================
-  // LOGOUT - Updated
+  // LOGOUT
   // =========================
 
   const logout = () => {
+
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
     localStorage.removeItem("userData");
@@ -70,20 +90,33 @@ export function AuthProvider({ children }) {
     setUser(null);
     setIsAuthenticated(false);
 
-    // Login page par bhejo
     window.location.href = "/login";
   };
 
   // =========================
-  // UPDATE USER - For registration status
+  // UPDATE USER
   // =========================
 
   const updateUser = (updatedData) => {
-    const currentUser = { ...user, ...updatedData };
-    localStorage.setItem("userData", JSON.stringify(currentUser));
+
+    const currentUser = {
+      ...user,
+      ...updatedData,
+    };
+
+    localStorage.setItem(
+      "userData",
+      JSON.stringify(currentUser)
+    );
+
     setUser(currentUser);
+
     return currentUser;
   };
+
+  // =========================
+  // AUTH CONTEXT VALUE
+  // =========================
 
   return (
     <AuthContext.Provider
@@ -99,4 +132,22 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+
+// =====================================================
+// useAuth HOOK
+// =====================================================
+
+export function useAuth() {
+
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error(
+      "useAuth must be used inside an AuthProvider"
+    );
+  }
+
+  return context;
 }
