@@ -36,6 +36,20 @@ class MentorSerializer(serializers.ModelSerializer):
             "about",
             "available",
             "profile_image",
+
+            # Admin controlled fields
+            "is_verified",
+            "is_founder",
+        ]
+
+        # Mentor/user cannot change these directly
+        read_only_fields = [
+            "id",
+            "user",
+            "name",
+            "email",
+            "is_verified",
+            "is_founder",
         ]
 
     def get_profile_image(self, obj):

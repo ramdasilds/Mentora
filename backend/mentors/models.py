@@ -9,11 +9,15 @@ class Mentor(models.Model):
         on_delete=models.CASCADE
     )
 
-    expertise = models.CharField(max_length=200)
+    expertise = models.CharField(
+        max_length=200
+    )
 
     experience = models.PositiveIntegerField()
 
-    college = models.CharField(max_length=200)
+    college = models.CharField(
+        max_length=200
+    )
 
     hourly_fee = models.DecimalField(
         max_digits=8,
@@ -28,9 +32,39 @@ class Mentor(models.Model):
         null=True
     )
 
-    available = models.BooleanField(default=True)
+    # ==========================================
+    # MENTOR AVAILABILITY
+    # ==========================================
+    # Mentor dashboard se ON/OFF kar sakta hai.
+    # False = Not Available
+    # True = Available
+    available = models.BooleanField(
+        default=False
+    )
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    # ==========================================
+    # ADMIN VERIFICATION
+    # ==========================================
+    # False = Pending / Rejected
+    # True = Accepted by Admin
+    is_verified = models.BooleanField(
+        default=False
+    )
+
+    # ==========================================
+    # FOUNDER STATUS
+    # ==========================================
+    # Sirf Admin decide karega.
+    is_founder = models.BooleanField(
+        default=False
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     def __str__(self):
-        return self.user.get_full_name() or self.user.username
+        return (
+            self.user.get_full_name()
+            or self.user.username
+        )
