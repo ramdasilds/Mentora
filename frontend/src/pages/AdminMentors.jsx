@@ -6,6 +6,7 @@ function AdminMentors() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [actionLoading, setActionLoading] = useState(null);
 
   // ==========================================
   // LOAD ALL MENTORS
@@ -36,6 +37,98 @@ function AdminMentors() {
   useEffect(() => {
     loadMentors();
   }, []);
+
+  // ==========================================
+  // VERIFY / ACCEPT MENTOR
+  // ==========================================
+
+  const verifyMentor = async (mentorId) => {
+    const confirmAccept = window.confirm(
+      "Are you sure you want to accept this mentor?"
+    );
+
+    if (!confirmAccept) return;
+
+    try {
+      setActionLoading(mentorId);
+
+      await api.patch(
+        `mentors/admin/${mentorId}/verify/`
+      );
+
+      setMentors((prev) =>
+        prev.map((mentor) =>
+          mentor.id === mentorId
+            ? {
+                ...mentor,
+                is_verified: true,
+                available: false,
+              }
+            : mentor
+        )
+      );
+
+      alert("Mentor accepted successfully.");
+    } catch (error) {
+      console.error(
+        "Verify Mentor Error:",
+        error
+      );
+
+      alert(
+        error.response?.data?.detail ||
+          "Failed to accept mentor."
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // ==========================================
+  // REJECT / UNVERIFY MENTOR
+  // ==========================================
+
+  const rejectMentor = async (mentorId) => {
+    const confirmReject = window.confirm(
+      "Are you sure you want to reject this mentor?"
+    );
+
+    if (!confirmReject) return;
+
+    try {
+      setActionLoading(mentorId);
+
+      await api.patch(
+        `mentors/admin/${mentorId}/reject/`
+      );
+
+      setMentors((prev) =>
+        prev.map((mentor) =>
+          mentor.id === mentorId
+            ? {
+                ...mentor,
+                is_verified: false,
+                available: false,
+              }
+            : mentor
+        )
+      );
+
+      alert("Mentor rejected successfully.");
+    } catch (error) {
+      console.error(
+        "Reject Mentor Error:",
+        error
+      );
+
+      alert(
+        error.response?.data?.detail ||
+          "Failed to reject mentor."
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   // ==========================================
   // DELETE MENTOR
@@ -266,6 +359,10 @@ function AdminMentors() {
                 </th>
 
                 <th className="text-left p-4">
+                  Verification
+                </th>
+
+                <th className="text-left p-4">
                   Availability
                 </th>
 
@@ -284,7 +381,7 @@ function AdminMentors() {
                 <tr>
 
                   <td
-                    colSpan="8"
+                    colSpan="9"
                     className="text-center p-10 text-gray-500"
                   >
                     {search
@@ -402,6 +499,70 @@ function AdminMentors() {
                           {mentor.hourly_fee ||
                             0}
                         </span>
+
+                      </td>
+
+                      {/* VERIFICATION */}
+
+                      <td className="p-4">
+
+                        {mentor.is_verified ? (
+
+                          <div className="flex flex-col gap-2">
+
+                            <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium w-fit">
+                              ✓ Verified
+                            </span>
+
+                            <button
+                              onClick={() =>
+                                rejectMentor(
+                                  mentor.id
+                                )
+                              }
+                              disabled={
+                                actionLoading ===
+                                mentor.id
+                              }
+                              className="bg-orange-500 text-white px-3 py-1 rounded-lg hover:bg-orange-600 transition disabled:opacity-50 w-fit"
+                            >
+                              {actionLoading ===
+                              mentor.id
+                                ? "Processing..."
+                                : "Reject"}
+                            </button>
+
+                          </div>
+
+                        ) : (
+
+                          <div className="flex flex-col gap-2">
+
+                            <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-medium w-fit">
+                              ⏳ Pending
+                            </span>
+
+                            <button
+                              onClick={() =>
+                                verifyMentor(
+                                  mentor.id
+                                )
+                              }
+                              disabled={
+                                actionLoading ===
+                                mentor.id
+                              }
+                              className="bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700 transition disabled:opacity-50 w-fit"
+                            >
+                              {actionLoading ===
+                              mentor.id
+                                ? "Processing..."
+                                : "✓ Accept"}
+                            </button>
+
+                          </div>
+
+                        )}
 
                       </td>
 

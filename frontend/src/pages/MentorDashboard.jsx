@@ -21,11 +21,37 @@ function MentorDashboard() {
   const [loading, setLoading] = useState(true);
 
   // ==========================================
+  // AVAILABILITY STATE
+  // ==========================================
+
+  const [available, setAvailable] = useState(false);
+  const [availabilityLoading, setAvailabilityLoading] =
+    useState(false);
+
+  // ==========================================
+  // EDIT PROFILE STATE
+  // ==========================================
+
+  const [editMode, setEditMode] = useState(false);
+  const [savingProfile, setSavingProfile] =
+    useState(false);
+
+  const [editData, setEditData] = useState({
+    expertise: "",
+    experience: "",
+    college: "",
+    hourly_fee: "",
+    about: "",
+    profile_image: null,
+  });
+
+  // ==========================================
   // NOTIFICATION STATE
   // ==========================================
 
   const [newBookingCount, setNewBookingCount] = useState(0);
-  const [showNotification, setShowNotification] = useState(false);
+  const [showNotification, setShowNotification] =
+    useState(false);
 
   // ==========================================
   // TRACK SEEN BOOKINGS
@@ -34,7 +60,9 @@ function MentorDashboard() {
   const getSeenBookings = () => {
     try {
       return JSON.parse(
-        localStorage.getItem("mentor_seen_bookings") || "[]"
+        localStorage.getItem(
+          "mentor_seen_bookings"
+        ) || "[]"
       );
     } catch {
       return [];
@@ -67,6 +95,7 @@ function MentorDashboard() {
     const interval = setInterval(() => {
       loadBookings();
       loadDashboard();
+      loadMentor();
     }, 15000);
 
     return () => clearInterval(interval);
@@ -77,36 +106,211 @@ function MentorDashboard() {
   // ==========================================
 
   const handleLogout = () => {
-    if (window.confirm("Are you sure you want to logout?")) {
+    if (
+      window.confirm(
+        "Are you sure you want to logout?"
+      )
+    ) {
       logout();
       navigate("/login");
     }
   };
 
   // ==========================================
-  // LOAD MENTOR PROFILE
+  // LOAD OWN MENTOR PROFILE
   // ==========================================
 
   const loadMentor = async () => {
     try {
-      const [mentorResponse, profileResponse] =
-        await Promise.all([
-          api.get("mentors/"),
-          api.get("accounts/profile/"),
-        ]);
-
-      const currentUserId = profileResponse.data.id;
-
-      const currentMentor = mentorResponse.data.find(
-        (item) => String(item.user) === String(currentUserId)
+      const res = await api.get(
+        "mentors/profile/"
       );
 
+      const currentMentor = res.data;
+
       setMentor(currentMentor || null);
+
+      setAvailable(
+        Boolean(currentMentor?.available)
+      );
     } catch (err) {
       console.log(
         "Mentor Profile Error:",
         err.response?.data || err
       );
+    }
+  };
+
+  // ==========================================
+  // START EDIT PROFILE
+  // ==========================================
+
+  const startEditProfile = () => {
+    if (!mentor) return;
+
+    setEditData({
+      expertise: mentor.expertise || "",
+      experience: mentor.experience || "",
+      college: mentor.college || "",
+      hourly_fee: mentor.hourly_fee || "",
+      about: mentor.about || "",
+      profile_image: null,
+    });
+
+    setEditMode(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  // ==========================================
+  // HANDLE PROFILE INPUT
+  // ==========================================
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+
+    setEditData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // ==========================================
+  // HANDLE PROFILE IMAGE
+  // ==========================================
+
+  const handleImageChange = (e) => {
+    setEditData((prev) => ({
+      ...prev,
+      profile_image:
+        e.target.files?.[0] || null,
+    }));
+  };
+
+  // ==========================================
+  // SAVE PROFILE
+  // ==========================================
+
+  const saveProfile = async () => {
+    try {
+      setSavingProfile(true);
+
+      const formData = new FormData();
+
+      formData.append(
+        "expertise",
+        editData.expertise
+      );
+
+      formData.append(
+        "experience",
+        editData.experience
+      );
+
+      formData.append(
+        "college",
+        editData.college
+      );
+
+      formData.append(
+        "hourly_fee",
+        editData.hourly_fee
+      );
+
+      formData.append(
+        "about",
+        editData.about
+      );
+
+      if (editData.profile_image) {
+        formData.append(
+          "profile_image",
+          editData.profile_image
+        );
+      }
+
+      await api.patch(
+        "mentors/profile/",
+        formData,
+        {
+          headers: {
+            "Content-Type":
+              "multipart/form-data",
+          },
+        }
+      );
+
+      alert(
+        "Profile updated successfully ✅"
+      );
+
+      setEditMode(false);
+
+      await loadMentor();
+    } catch (err) {
+      console.log(
+        "Profile Update Error:",
+        err.response?.data || err
+      );
+
+      alert(
+        err.response?.data?.detail ||
+          "Profile update failed."
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  // ==========================================
+  // TOGGLE AVAILABILITY
+  // ==========================================
+
+  const toggleAvailability = async () => {
+    try {
+      setAvailabilityLoading(true);
+
+      const newAvailability = !available;
+
+      const res = await api.patch(
+        "mentors/availability/",
+        {
+          available: newAvailability,
+        }
+      );
+
+      setAvailable(res.data.available);
+
+      setMentor((prev) =>
+        prev
+          ? {
+              ...prev,
+              available:
+                res.data.available,
+            }
+          : prev
+      );
+
+      alert(
+        res.data.available
+          ? "You are now Available 🟢"
+          : "You are now Not Available 🔴"
+      );
+    } catch (err) {
+      console.log(
+        "Availability Error:",
+        err.response?.data || err
+      );
+
+      alert(
+        err.response?.data?.detail ||
+          "Failed to update availability."
+      );
+    } finally {
+      setAvailabilityLoading(false);
     }
   };
 
@@ -139,9 +343,14 @@ function MentorDashboard() {
         "bookings/mentor/"
       );
 
-      console.log("Mentor Bookings:", res.data);
+      console.log(
+        "Mentor Bookings:",
+        res.data
+      );
 
-      const bookingData = Array.isArray(res.data)
+      const bookingData = Array.isArray(
+        res.data
+      )
         ? res.data
         : [];
 
@@ -151,32 +360,55 @@ function MentorDashboard() {
       // FIND NEW PENDING BOOKINGS
       // ========================================
 
-      const seenBookings = getSeenBookings();
+      const seenBookings =
+        getSeenBookings();
 
-      const newBookings = bookingData.filter(
-        (booking) =>
-          booking.status === "Pending" &&
-          !seenBookings.includes(booking.id)
-      );
+      const newBookings =
+        bookingData.filter(
+          (booking) =>
+            booking.status === "Pending" &&
+            !seenBookings.includes(
+              booking.id
+            )
+        );
 
       if (newBookings.length > 0) {
-        setNewBookingCount(newBookings.length);
+        setNewBookingCount(
+          newBookings.length
+        );
+
         setShowNotification(true);
 
-        // Browser notification if permission already granted
+        // Browser notification
         if (
           "Notification" in window &&
-          Notification.permission === "granted"
+          Notification.permission ===
+            "granted"
         ) {
-          newBookings.forEach((booking) => {
-            new Notification("🔔 New Booking Request", {
-              body:
-                `${booking.student_name || "Student"} booked ` +
-                `${booking.service_name || "a mentoring session"}\n` +
-                `📅 ${booking.date || ""}  🕐 ${booking.time || ""}`,
-              icon: "/favicon.ico",
-            });
-          });
+          newBookings.forEach(
+            (booking) => {
+              new Notification(
+                "🔔 New Booking Request",
+                {
+                  body:
+                    `${
+                      booking.student_name ||
+                      "Student"
+                    } booked ` +
+                    `${
+                      booking.service_name ||
+                      "a mentoring session"
+                    }\n` +
+                    `📅 ${
+                      booking.date || ""
+                    }  🕐 ${
+                      booking.time || ""
+                    }`,
+                  icon: "/favicon.ico",
+                }
+              );
+            }
+          );
         }
       } else {
         setNewBookingCount(0);
@@ -208,14 +440,19 @@ function MentorDashboard() {
         await Notification.requestPermission();
 
       if (permission === "granted") {
-        alert("🔔 Notifications enabled successfully!");
+        alert(
+          "🔔 Notifications enabled successfully!"
+        );
       } else {
         alert(
           "⚠️ Please allow notifications from your browser."
         );
       }
     } catch (err) {
-      console.log("Notification Error:", err);
+      console.log(
+        "Notification Error:",
+        err
+      );
     }
   };
 
@@ -224,14 +461,17 @@ function MentorDashboard() {
   // ==========================================
 
   const markAllNotificationsSeen = () => {
-    const pendingBookings = bookings.filter(
-      (booking) =>
-        booking.status === "Pending"
-    );
+    const pendingBookings =
+      bookings.filter(
+        (booking) =>
+          booking.status === "Pending"
+      );
 
-    pendingBookings.forEach((booking) => {
-      markBookingAsSeen(booking.id);
-    });
+    pendingBookings.forEach(
+      (booking) => {
+        markBookingAsSeen(booking.id);
+      }
+    );
 
     setNewBookingCount(0);
     setShowNotification(false);
@@ -243,6 +483,7 @@ function MentorDashboard() {
 
   const refreshData = async () => {
     await Promise.all([
+      loadMentor(),
       loadDashboard(),
       loadBookings(),
     ]);
@@ -345,10 +586,9 @@ function MentorDashboard() {
       return;
     }
 
-    let cleanPhone = String(phone).replace(
-      /\D/g,
-      ""
-    );
+    let cleanPhone = String(
+      phone
+    ).replace(/\D/g, "");
 
     if (cleanPhone.length === 10) {
       cleanPhone = "91" + cleanPhone;
@@ -377,7 +617,6 @@ function MentorDashboard() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
-
         <div className="text-center">
 
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -387,7 +626,6 @@ function MentorDashboard() {
           </h2>
 
         </div>
-
       </div>
     );
   }
@@ -412,20 +650,30 @@ function MentorDashboard() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 w-full">
 
             <img
-  src={
-    mentor?.profile_image
-      ? mentor.profile_image.startsWith("http")
-        ? mentor.profile_image
-        : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
-      : "/mentor-placeholder.png"
-  }
-  alt={mentor?.name || "Mentor"}
-  onError={(e) => {
-    console.log("Mentor image failed:", e.currentTarget.src);
-    e.currentTarget.src = "/mentor-placeholder.png";
-  }}
-  className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-blue-500 shadow-lg flex-shrink-0"
-/>
+              src={
+                mentor?.profile_image
+                  ? mentor.profile_image.startsWith(
+                      "http"
+                    )
+                    ? mentor.profile_image
+                    : `https://mentora-backend-rl2k.onrender.com${mentor.profile_image}`
+                  : "/mentor-placeholder.png"
+              }
+              alt={
+                mentor?.name || "Mentor"
+              }
+              onError={(e) => {
+                console.log(
+                  "Mentor image failed:",
+                  e.currentTarget.src
+                );
+
+                e.currentTarget.src =
+                  "/mentor-placeholder.png";
+              }}
+              className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-blue-500 shadow-lg flex-shrink-0"
+            />
+
             <div className="text-center sm:text-left">
 
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
@@ -453,7 +701,8 @@ function MentorDashboard() {
                     <strong>
                       College:
                     </strong>{" "}
-                    {mentor.college || "N/A"}
+                    {mentor.college ||
+                      "N/A"}
                   </p>
 
                   <p>
@@ -465,8 +714,81 @@ function MentorDashboard() {
                       0}
                   </p>
 
+                  {/* VERIFICATION */}
+
+                  <p className="mt-2">
+                    <strong>
+                      Verification:
+                    </strong>{" "}
+                    {mentor.is_verified ? (
+                      <span className="text-green-600 font-semibold">
+                        ✅ Verified
+                      </span>
+                    ) : (
+                      <span className="text-yellow-600 font-semibold">
+                        ⏳ Pending Verification
+                      </span>
+                    )}
+                  </p>
+
+                  {/* AVAILABILITY */}
+
+                  <p>
+                    <strong>
+                      Availability:
+                    </strong>{" "}
+                    {available ? (
+                      <span className="text-green-600 font-semibold">
+                        🟢 Available
+                      </span>
+                    ) : (
+                      <span className="text-red-600 font-semibold">
+                        🔴 Not Available
+                      </span>
+                    )}
+                  </p>
+
                 </div>
               )}
+
+              {/* PROFILE BUTTONS */}
+
+              <div className="flex flex-col sm:flex-row gap-3 mt-5">
+
+                <button
+                  onClick={
+                    startEditProfile
+                  }
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold transition shadow-md"
+                >
+                  ✏️ Edit Profile
+                </button>
+
+                <button
+                  onClick={
+                    toggleAvailability
+                  }
+                  disabled={
+                    availabilityLoading
+                  }
+                  className={`px-5 py-2.5 rounded-lg font-semibold text-white transition shadow-md ${
+                    available
+                      ? "bg-green-600 hover:bg-green-700"
+                      : "bg-gray-600 hover:bg-gray-700"
+                  } ${
+                    availabilityLoading
+                      ? "opacity-60 cursor-not-allowed"
+                      : ""
+                  }`}
+                >
+                  {availabilityLoading
+                    ? "Updating..."
+                    : available
+                    ? "🟢 Available ON"
+                    : "🔴 Available OFF"}
+                </button>
+
+              </div>
 
             </div>
 
@@ -529,13 +851,11 @@ function MentorDashboard() {
                         booking.id
                       )
                   ).length === 0 ? (
-
                     <p className="text-gray-500 text-sm py-3">
-                      No new booking notifications.
+                      No new booking
+                      notifications.
                     </p>
-
                   ) : (
-
                     <div className="space-y-3 max-h-80 overflow-y-auto">
 
                       {bookings
@@ -548,7 +868,6 @@ function MentorDashboard() {
                             )
                         )
                         .map((booking) => (
-
                           <div
                             key={booking.id}
                             className="bg-yellow-50 border border-yellow-300 rounded-lg p-3"
@@ -590,11 +909,9 @@ function MentorDashboard() {
                             )}
 
                           </div>
-
                         ))}
 
                     </div>
-
                   )}
 
                   <button
@@ -622,7 +939,8 @@ function MentorDashboard() {
                   }
                   className="text-sm bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
                 >
-                  🔔 Enable Browser Notifications
+                  🔔 Enable Browser
+                  Notifications
                 </button>
               )}
 
@@ -646,10 +964,216 @@ function MentorDashboard() {
         </div>
 
         <p className="text-gray-600 mt-5 text-sm sm:text-base text-center sm:text-left">
-          Manage your students and mentoring sessions.
+          Manage your students and mentoring
+          sessions.
         </p>
 
       </div>
+
+      {/* ======================================
+          EDIT PROFILE
+      ====================================== */}
+
+      {editMode && (
+        <div className="bg-white rounded-xl shadow-lg p-5 sm:p-6 mb-6">
+
+          <div className="flex items-center justify-between gap-4 mb-5">
+
+            <h2 className="text-xl sm:text-2xl font-bold">
+              ✏️ Edit Mentor Profile
+            </h2>
+
+            <button
+              onClick={() =>
+                setEditMode(false)
+              }
+              className="text-gray-500 hover:text-red-600 text-xl"
+            >
+              ✕
+            </button>
+
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            {/* EXPERTISE */}
+
+            <div>
+              <label className="block font-semibold mb-1">
+                Expertise
+              </label>
+
+              <input
+                type="text"
+                name="expertise"
+                value={
+                  editData.expertise
+                }
+                onChange={
+                  handleEditChange
+                }
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g. Python, Django"
+              />
+            </div>
+
+            {/* EXPERIENCE */}
+
+            <div>
+              <label className="block font-semibold mb-1">
+                Experience
+              </label>
+
+              <input
+                type="number"
+                name="experience"
+                value={
+                  editData.experience
+                }
+                onChange={
+                  handleEditChange
+                }
+                min="0"
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Years"
+              />
+            </div>
+
+            {/* COLLEGE */}
+
+            <div>
+              <label className="block font-semibold mb-1">
+                College
+              </label>
+
+              <input
+                type="text"
+                name="college"
+                value={
+                  editData.college
+                }
+                onChange={
+                  handleEditChange
+                }
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="College / University"
+              />
+            </div>
+
+            {/* HOURLY FEE */}
+
+            <div>
+              <label className="block font-semibold mb-1">
+                Hourly Fee
+              </label>
+
+              <input
+                type="number"
+                name="hourly_fee"
+                value={
+                  editData.hourly_fee
+                }
+                onChange={
+                  handleEditChange
+                }
+                min="0"
+                step="0.01"
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="₹ Hourly Fee"
+              />
+            </div>
+
+            {/* ABOUT */}
+
+            <div className="md:col-span-2">
+
+              <label className="block font-semibold mb-1">
+                About
+              </label>
+
+              <textarea
+                name="about"
+                value={
+                  editData.about
+                }
+                onChange={
+                  handleEditChange
+                }
+                rows="5"
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Tell students about yourself..."
+              />
+
+            </div>
+
+            {/* PROFILE IMAGE */}
+
+            <div className="md:col-span-2">
+
+              <label className="block font-semibold mb-1">
+                Profile Image
+              </label>
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={
+                  handleImageChange
+                }
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white"
+              />
+
+              <p className="text-xs text-gray-500 mt-1">
+                Upload a new profile image
+                only if you want to change
+                the current image.
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* EDIT ACTIONS */}
+
+          <div className="flex flex-col sm:flex-row gap-3 mt-6">
+
+            <button
+              onClick={saveProfile}
+              disabled={savingProfile}
+              className={`w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg font-semibold transition ${
+                savingProfile
+                  ? "opacity-60 cursor-not-allowed"
+                  : ""
+              }`}
+            >
+              {savingProfile
+                ? "Saving..."
+                : "💾 Save Profile"}
+            </button>
+
+            <button
+              onClick={() =>
+                setEditMode(false)
+              }
+              disabled={savingProfile}
+              className="w-full sm:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-2.5 rounded-lg font-semibold transition"
+            >
+              Cancel
+            </button>
+
+          </div>
+
+          {/* ADMIN CONTROL NOTICE */}
+
+          <div className="mt-5 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+            🔒 <strong>Admin Controlled:</strong>{" "}
+            Verification and Founder status
+            cannot be changed from the mentor
+            dashboard.
+          </div>
+
+        </div>
+      )}
 
       {/* ======================================
           NEW BOOKING ALERT
@@ -686,7 +1210,9 @@ function MentorDashboard() {
                 );
 
                 window.scrollTo({
-                  top: document.body.scrollHeight,
+                  top:
+                    document.body
+                      .scrollHeight,
                   behavior: "smooth",
                 });
               }}
@@ -707,7 +1233,6 @@ function MentorDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-6 sm:mb-10">
 
         <div className="bg-white p-5 sm:p-6 rounded-xl shadow">
-
           <p className="text-gray-500">
             Total Bookings
           </p>
@@ -715,11 +1240,9 @@ function MentorDashboard() {
           <h2 className="text-3xl font-bold mt-2">
             {stats.total_bookings}
           </h2>
-
         </div>
 
         <div className="bg-yellow-50 p-5 sm:p-6 rounded-xl shadow">
-
           <p className="text-gray-500">
             Pending
           </p>
@@ -727,11 +1250,9 @@ function MentorDashboard() {
           <h2 className="text-3xl font-bold mt-2 text-yellow-600">
             {stats.pending}
           </h2>
-
         </div>
 
         <div className="bg-blue-50 p-5 sm:p-6 rounded-xl shadow">
-
           <p className="text-gray-500">
             Accepted
           </p>
@@ -739,11 +1260,9 @@ function MentorDashboard() {
           <h2 className="text-3xl font-bold mt-2 text-blue-600">
             {stats.accepted}
           </h2>
-
         </div>
 
         <div className="bg-red-50 p-5 sm:p-6 rounded-xl shadow">
-
           <p className="text-gray-500">
             Rejected
           </p>
@@ -751,11 +1270,9 @@ function MentorDashboard() {
           <h2 className="text-3xl font-bold mt-2 text-red-600">
             {stats.rejected}
           </h2>
-
         </div>
 
         <div className="bg-green-50 p-5 sm:p-6 rounded-xl shadow">
-
           <p className="text-gray-500">
             Completed
           </p>
@@ -763,7 +1280,6 @@ function MentorDashboard() {
           <h2 className="text-3xl font-bold mt-2 text-green-600">
             {stats.completed}
           </h2>
-
         </div>
 
       </div>
@@ -1003,12 +1519,10 @@ function MentorDashboard() {
                   </div>
 
                 </div>
-
               );
             })}
 
           </div>
-
         )}
 
       </div>
