@@ -421,16 +421,20 @@ CORS_ALLOW_ALL_ORIGINS = False
 
 CORS_ALLOWED_ORIGINS = [
 
+
+        # Production
+    "https://mentorazone.com",
+    "https://www.mentorazone.com",
+
+         # Capacitor Android App
+    "https://localhost",
+
+        # Old Vercel domain
+    "https://mentora-mauve.vercel.app",
+
     # Local development
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-
-    # Old Vercel domain
-    "https://mentora-mauve.vercel.app",
-
-    # Production
-    "https://mentorazone.com",
-    "https://www.mentorazone.com",
 ]
 
 
