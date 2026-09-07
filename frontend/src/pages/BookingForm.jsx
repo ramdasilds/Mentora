@@ -3,6 +3,9 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import api from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 
+import { Capacitor } from "@capacitor/core";
+import { Checkout } from "capacitor-razorpay";
+
 function BookingForm() {
   const { id } = useParams();
 
@@ -108,6 +111,61 @@ function BookingForm() {
   };
 
   // ==========================================
+  // VERIFY PAYMENT
+  // ==========================================
+
+  const verifyPayment = async ({
+    orderId,
+    paymentId,
+    signature,
+  }) => {
+    try {
+      console.log("Verifying Razorpay Payment:", {
+        orderId,
+        paymentId,
+        signature,
+      });
+
+      const verifyResponse = await api.post(
+        "payments/verify-payment/",
+        {
+          order_id: orderId,
+          payment_id: paymentId,
+          signature: signature,
+        }
+      );
+
+      console.log(
+        "Payment Verification:",
+        verifyResponse.data
+      );
+
+      alert(
+        "Payment Successful! Booking confirmed."
+      );
+
+      navigate("/my-bookings");
+
+    } catch (verifyError) {
+      console.error(
+        "Payment Verification Error:",
+        verifyError
+      );
+
+      console.log(
+        "Verification Backend:",
+        verifyError.response?.data
+      );
+
+      alert(
+        "Payment received but verification failed. Please contact support."
+      );
+
+      setLoading(false);
+    }
+  };
+
+  // ==========================================
   // SUBMIT BOOKING
   // ==========================================
 
@@ -122,7 +180,11 @@ function BookingForm() {
       return;
     }
 
-    if (!formData.date || !formData.time || !formData.message) {
+    if (
+      !formData.date ||
+      !formData.time ||
+      !formData.message
+    ) {
       alert("Please complete all booking details.");
 
       return;
@@ -159,7 +221,6 @@ function BookingForm() {
 
       try {
         /*
-         * IMPORTANT:
          * Amount frontend se nahi bhej rahe.
          *
          * Backend booking ke attached service se
@@ -177,20 +238,6 @@ function BookingForm() {
           "Razorpay Order Created:",
           orderResponse.data
         );
-
-        // ======================================
-        // RAZORPAY CHECK
-        // ======================================
-
-        if (!window.Razorpay) {
-          alert(
-            "Booking created successfully, but Razorpay is not loaded. Please try again."
-          );
-
-          navigate("/my-bookings");
-
-          return;
-        }
 
         // ======================================
         // RAZORPAY OPTIONS
@@ -211,96 +258,6 @@ function BookingForm() {
 
           order_id: orderResponse.data.order_id,
 
-          // ====================================
-          // PAYMENT SUCCESS
-          // ====================================
-
-          handler: async function (response) {
-            try {
-              console.log(
-                "Razorpay Payment Response:",
-                response
-              );
-
-              // ==================================
-              // VERIFY PAYMENT WITH BACKEND
-              // ==================================
-
-              const verifyResponse = await api.post(
-                "payments/verify-payment/",
-                {
-                  order_id:
-                    orderResponse.data.order_id,
-
-                  payment_id:
-                    response.razorpay_payment_id,
-
-                  signature:
-                    response.razorpay_signature,
-                }
-              );
-
-              console.log(
-                "Payment Verification:",
-                verifyResponse.data
-              );
-
-              // ==================================
-              // SUCCESS
-              // ==================================
-
-              alert(
-                "Payment Successful! Booking confirmed."
-              );
-
-              navigate("/my-bookings");
-
-            } catch (verifyError) {
-              console.error(
-                "Payment Verification Error:",
-                verifyError
-              );
-
-              console.log(
-                "Verification Backend:",
-                verifyError.response?.data
-              );
-
-              /*
-               * Payment may have been completed at Razorpay,
-               * but backend verification failed.
-               *
-               * DO NOT mark booking as accepted from frontend.
-               */
-
-              alert(
-                "Payment received but verification failed. Please contact support."
-              );
-            }
-          },
-
-          // ====================================
-          // PAYMENT WINDOW CLOSED
-          // ====================================
-
-          modal: {
-            ondismiss: function () {
-              console.log(
-                "Razorpay payment window closed."
-              );
-
-              alert(
-                "Payment was cancelled. Your booking is still pending."
-              );
-
-              setLoading(false);
-            },
-          },
-
-          // ====================================
-          // PREFILL USER DETAILS
-          // ====================================
-
           prefill: {
             name:
               user?.first_name
@@ -310,20 +267,18 @@ function BookingForm() {
                 : user?.username || "",
 
             email: user?.email || "",
-          },
 
-          // ====================================
-          // RAZORPAY NOTES
-          // ====================================
+            contact:
+              user?.phone ||
+              user?.mobile ||
+              user?.phone_number ||
+              "",
+          },
 
           notes: {
             booking_id: String(bookingId),
             platform: "Mentorazone",
           },
-
-          // ====================================
-          // THEME
-          // ====================================
 
           theme: {
             color: "#2563eb",
@@ -331,14 +286,188 @@ function BookingForm() {
         };
 
         // ======================================
-        // CREATE RAZORPAY INSTANCE
+        // ANDROID NATIVE RAZORPAY
+        // ======================================
+
+        if (Capacitor.isNativePlatform()) {
+          try {
+            console.log(
+              "Android detected."
+            );
+
+            console.log(
+              "Opening Native Razorpay Checkout..."
+            );
+
+            const nativeResponse =
+              await Checkout.open(options);
+
+            console.log(
+              "Native Razorpay Response:",
+              nativeResponse
+            );
+
+            // ==================================
+            // GET RESPONSE
+            // ==================================
+
+            let paymentResponse =
+              nativeResponse?.response;
+
+            console.log(
+              "Raw Payment Response:",
+              paymentResponse
+            );
+
+            // ==================================
+            // PARSE JSON RESPONSE
+            // ==================================
+
+            if (
+              typeof paymentResponse ===
+              "string"
+            ) {
+              try {
+                paymentResponse =
+                  JSON.parse(paymentResponse);
+              } catch (parseError) {
+                console.warn(
+                  "Payment response JSON parse failed:",
+                  parseError
+                );
+              }
+            }
+
+            console.log(
+              "Parsed Payment Response:",
+              paymentResponse
+            );
+
+            // ==================================
+            // PAYMENT SUCCESS CHECK
+            // ==================================
+
+            if (
+              paymentResponse?.razorpay_payment_id &&
+              paymentResponse?.razorpay_order_id &&
+              paymentResponse?.razorpay_signature
+            ) {
+              await verifyPayment({
+                orderId:
+                  paymentResponse.razorpay_order_id,
+
+                paymentId:
+                  paymentResponse.razorpay_payment_id,
+
+                signature:
+                  paymentResponse.razorpay_signature,
+              });
+
+            } else {
+              console.error(
+                "Invalid Razorpay native response:",
+                paymentResponse
+              );
+
+              alert(
+                "Payment response was incomplete. Please contact support."
+              );
+
+              setLoading(false);
+            }
+
+          } catch (nativePaymentError) {
+            console.error(
+              "Native Razorpay Error:",
+              nativePaymentError
+            );
+
+            console.log(
+              "Native Razorpay Error Message:",
+              nativePaymentError?.message
+            );
+
+            console.log(
+              "Native Razorpay Error Code:",
+              nativePaymentError?.code
+            );
+
+            alert(
+              nativePaymentError?.message ||
+                "Payment was cancelled or failed."
+            );
+
+            setLoading(false);
+          }
+
+          return;
+        }
+
+        // ======================================
+        // WEB RAZORPAY
+        // ======================================
+
+        if (!window.Razorpay) {
+          alert(
+            "Razorpay is not loaded. Please try again."
+          );
+
+          navigate("/my-bookings");
+
+          return;
+        }
+
+        // ======================================
+        // CREATE WEB RAZORPAY INSTANCE
         // ======================================
 
         const razorpay =
-          new window.Razorpay(options);
+          new window.Razorpay({
+            ...options,
+
+            // ==================================
+            // WEB PAYMENT SUCCESS
+            // ==================================
+
+            handler: async function (response) {
+              console.log(
+                "Web Razorpay Payment Response:",
+                response
+              );
+
+              await verifyPayment({
+                orderId:
+                  orderResponse.data.order_id,
+
+                paymentId:
+                  response.razorpay_payment_id,
+
+                signature:
+                  response.razorpay_signature,
+              });
+            },
+
+            // ==================================
+            // PAYMENT WINDOW CLOSED
+            // ==================================
+
+            modal: {
+              ondismiss: function () {
+                console.log(
+                  "Razorpay payment window closed."
+                );
+
+                alert(
+                  "Payment was cancelled. Your booking is still pending."
+                );
+
+                setLoading(false);
+              },
+            },
+          });
 
         // ======================================
-        // PAYMENT FAILED
+        // WEB PAYMENT FAILED
         // ======================================
 
         razorpay.on(
@@ -362,7 +491,7 @@ function BookingForm() {
         );
 
         // ======================================
-        // OPEN RAZORPAY
+        // OPEN WEB RAZORPAY
         // ======================================
 
         razorpay.open();
@@ -498,9 +627,7 @@ function BookingForm() {
 
         </div>
 
-        {/* ======================================
-            SERVICE
-        ====================================== */}
+        {/* SERVICE */}
 
         {service ? (
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 sm:p-5 mb-4">
@@ -544,9 +671,7 @@ function BookingForm() {
           </div>
         )}
 
-        {/* ======================================
-            MENTOR
-        ====================================== */}
+        {/* MENTOR */}
 
         {mentor && (
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 mb-6">
@@ -570,9 +695,7 @@ function BookingForm() {
           </div>
         )}
 
-        {/* ======================================
-            USER
-        ====================================== */}
+        {/* USER */}
 
         <div className="bg-green-50 border border-green-200 text-green-700 p-3 sm:p-4 rounded-lg mb-6 text-sm sm:text-base">
 
@@ -588,9 +711,7 @@ function BookingForm() {
 
         </div>
 
-        {/* ======================================
-            FORM
-        ====================================== */}
+        {/* FORM */}
 
         <form
           onSubmit={handleSubmit}

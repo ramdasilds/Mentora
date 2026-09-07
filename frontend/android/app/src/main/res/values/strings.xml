@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MentoraZone</string>
+    <string name="title_activity_main">MentoraZone</string>
+    <string name="package_name">com.mentorazone.app</string>
+    <string name="custom_url_scheme">com.mentorazone.app</string>
+</resources>
