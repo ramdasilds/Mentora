@@ -120,7 +120,7 @@ function StudentBookings() {
     {
       name: "Dashboard",
       icon: "🏠",
-      path: "/dashboard",
+      path: "/student-dashboard",
     },
     {
       name: "My Bookings",
