@@ -8,6 +8,7 @@ import {
   FaLinkedin,
   FaGithub,
   FaInstagram,
+  FaFacebook,
 } from "react-icons/fa";
 import api from "../api/axios";
 
@@ -266,7 +267,7 @@ function Contact() {
             id="contact-heading"
             className="text-5xl md:text-6xl font-extrabold"
           >
-            Contact Mentorazone
+            Contact MentoraZone
           </h1>
 
           <p className="text-xl text-gray-200 mt-6 max-w-3xl mx-auto">
@@ -294,7 +295,7 @@ function Contact() {
             id="contact-information"
             className="text-4xl font-bold text-center mb-12"
           >
-            Get in Touch With Mentorazone
+            Get in Touch With MentoraZone
           </h2>
 
           <div className="grid md:grid-cols-4 gap-8">
@@ -309,7 +310,7 @@ function Contact() {
             <ContactCard
               icon={FaEnvelope}
               title="Email"
-              content="mentorazone497@gmail.com"
+              content="info@mentorazone.com"
               iconColor="text-red-500"
             />
 
@@ -547,7 +548,7 @@ function Contact() {
             id="our-location"
             className="text-4xl font-bold text-center mb-10"
           >
-            Mentorazone Location
+            MentoraZone Location
           </h2>
 
           <div className="rounded-3xl overflow-hidden shadow-xl">
@@ -583,7 +584,7 @@ function Contact() {
             id="connect-with-us"
             className="text-4xl font-bold mb-10"
           >
-            Connect With Mentorazone
+            Connect With MentoraZone
           </h2>
 
           <div className="flex justify-center gap-6 flex-wrap">
@@ -610,10 +611,16 @@ function Contact() {
             />
 
             <SocialButton
-              href="https://www.instagram.com/mentora497?igsh=ajh4b3k0dGxvcG9n"
+              href="https://www.instagram.com/mentorazone?stkn=ajh4b3k0dGxvcG9n"
               bgColor="bg-pink-600 hover:bg-pink-700"
               icon={FaInstagram}
               text="Instagram"
+            />
+              <SocialButton
+              href="https://www.instagram.com/mentorazone?stkn=ajh4b3k0dGxvcG9n"
+              bgColor="bg-blue-700 hover:bg-blue-800"
+              icon={FaFacebook }
+              text="Facebook"
             />
 
           </div>

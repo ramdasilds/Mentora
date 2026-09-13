@@ -4,6 +4,7 @@ import {
   FaLinkedin,
   FaGithub,
   FaInstagram,
+  FaFacebook, 
   FaEnvelope,
   FaPhoneAlt,
   FaMapMarkerAlt,
@@ -30,7 +31,7 @@ function Footer() {
               aria-label="Mentorazone Home"
               className="inline-block text-2xl sm:text-3xl font-bold text-blue-400 hover:text-blue-300 transition"
             >
-              Mentorazone
+              MentoraZone
             </Link>
 
             <p className="mt-3 text-gray-400 leading-6">
@@ -79,13 +80,22 @@ function Footer() {
               </a>
 
               <a
-                href="https://www.instagram.com/mentora497/"
+                href="https://www.instagram.com/mentorazone?stkn=ajh4b3k0dGxvcG9n"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Mentorazone Instagram"
                 className="bg-pink-600 hover:bg-pink-700 p-3 rounded-lg transition"
               >
                 <FaInstagram size={18} />
+              </a>
+              <a
+                href="https://www.facebook.com/profile.php?id=61593208703944"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mentorazone facebook"
+                className="bg-blue-700 hover:bg-blue-800 p-3 rounded-lg transition"
+              >
+                <FaFacebook  size={18} />
               </a>
 
             </div>
@@ -257,10 +267,10 @@ function Footer() {
                 />
 
                 <a
-                  href="mailto:mentorazone497@gmail.com"
+                  href="mailto:info@mentorazone.com"
                   className="hover:text-white transition break-all"
                 >
-                  mentorazone497@gmail.com
+                  info@mentorazone.com
                 </a>
 
               </div>
