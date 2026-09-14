@@ -14,3 +14,8 @@ class ContactListView(generics.ListAPIView):
     queryset = Contact.objects.all().order_by("-created_at")
     serializer_class = ContactSerializer
     permission_classes = [IsAdminUser]    
+
+class ContactDetailAdminView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Contact.objects.all()
+    serializer_class = ContactSerializer
+    permission_classes = [IsAdminUser]
