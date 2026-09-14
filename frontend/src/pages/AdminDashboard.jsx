@@ -526,6 +526,27 @@ function AdminDashboard() {
   <p className="text-sm text-gray-500 mt-1">
     Add, edit and delete learning resources
   </p>
+            </button>
+            
+            {/* CONTACT MESSAGES */}
+
+<button
+  onClick={() =>
+    navigate("/admin/contact-messages")
+  }
+  className="p-5 rounded-xl border hover:bg-pink-50 hover:border-pink-300 text-left transition"
+>
+  <div className="text-3xl mb-3">
+    📩
+  </div>
+
+  <h3 className="font-bold">
+    Contact Messages
+  </h3>
+
+  <p className="text-sm text-gray-500 mt-1">
+    View messages received from visitors
+  </p>
 </button>
 
 

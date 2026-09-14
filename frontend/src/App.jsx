@@ -66,6 +66,7 @@ import AdminServices from "./pages/AdminServices";
 import AdminPayments from "./pages/AdminPayments";
 import AdminBookings from "./pages/AdminBookings";
 import AdminResources from "./pages/AdminResources";
+import AdminContactMessages from "./pages/AdminContactMessages";
 
 // =========================
 // OTHER
@@ -287,7 +288,14 @@ function App() {
               </AdminRoute>
             }
           />
-
+          <Route
+  path="/admin/contact-messages"
+  element={
+    <AdminRoute>
+      <AdminContactMessages />
+    </AdminRoute>
+  }
+/>
         </Route>
 
         {/* ================================================= */}
