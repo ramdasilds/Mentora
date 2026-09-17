@@ -32,6 +32,16 @@ urlpatterns = [
         name="profile"
     ),
 
+        # ==========================================
+    # UPDATE CURRENT USER PROFILE
+    # ==========================================
+
+    path(
+        "profile/update/",
+        ProfileView.as_view(),
+        name="profile-update"
+    ),
+
     # ==========================================
     # ADMIN - ALL STUDENTS
     # ==========================================
