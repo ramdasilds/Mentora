@@ -635,7 +635,7 @@ function MentorDashboard() {
   // ==========================================
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 sm:p-6 md:p-8">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-gray-100 p-3 sm:p-6 md:p-8">
 
       {/* ======================================
           HEADER
@@ -643,11 +643,10 @@ function MentorDashboard() {
 
       <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-6 sm:mb-8">
 
-        <div className="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6">
-
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-6 min-w-0">
           {/* MENTOR PROFILE */}
 
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 w-full">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 w-full min-w-0">
 
             <img
               src={
@@ -800,7 +799,7 @@ function MentorDashboard() {
 
             {/* NOTIFICATION BUTTON */}
 
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
 
               <button
                 onClick={() => {
@@ -808,7 +807,7 @@ function MentorDashboard() {
                     !showNotification
                   );
                 }}
-                className="relative bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold shadow-md transition"
+                className="relative w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold shadow-md transition"
               >
                 🔔 Notifications
 
@@ -822,7 +821,7 @@ function MentorDashboard() {
               {/* NOTIFICATION DROPDOWN */}
 
               {showNotification && (
-                <div className="absolute right-0 top-12 z-50 w-80 max-w-[90vw] bg-white rounded-xl shadow-2xl border p-4">
+                <div className="absolute z-50 top-full mt-2 left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 w-[calc(100w-2rem)] sm:w-80 max-w-sm bg-white rounded-xl shadow-2xl border p-4 overflow-hidden">
 
                   <div className="flex justify-between items-center mb-3">
 
@@ -870,39 +869,39 @@ function MentorDashboard() {
                         .map((booking) => (
                           <div
                             key={booking.id}
-                            className="bg-yellow-50 border border-yellow-300 rounded-lg p-3"
+                            className="bg-yellow-50 border border-yellow-300 rounded-lg p-3 min-w-0 overflow-hidden break-words"
                           >
 
                             <p className="font-bold text-yellow-800">
                               🔔 New Booking
                             </p>
 
-                            <p className="font-semibold mt-1">
+                            <p className="font-semibold mt-1 break-words whitespace-normal">
                               👨‍🎓{" "}
                               {booking.student_name ||
                                 "Student"}
                             </p>
 
-                            <p className="text-sm text-gray-700">
+                            <p className="text-sm text-gray-700 break-words whitespace-normal">
                               📚{" "}
                               {booking.service_name ||
                                 "Mentor Session"}
                             </p>
 
-                            <p className="text-sm text-gray-700">
+                            <p className="text-sm text-gray-700 break-words whitespace-normal">
                               📅{" "}
                               {booking.date ||
                                 "N/A"}
                             </p>
 
-                            <p className="text-sm text-gray-700">
+                            <p className="text-sm text-gray-700 break-words whitespace-normal">
                               🕐{" "}
                               {booking.time ||
                                 "N/A"}
                             </p>
 
                             {booking.message && (
-                              <p className="text-sm text-gray-600 mt-1">
+                              <p className="text-sm text-gray-600 mt-1 break-words whitespace-normal">
                                 💬{" "}
                                 {booking.message}
                               </p>
