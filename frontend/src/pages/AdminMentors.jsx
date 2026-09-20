@@ -341,6 +341,9 @@ function AdminMentors() {
                 <th className="text-left p-4">
                   Email
                 </th>
+                <th className="text-left-p4">
+                  Phone
+                </th>
 
                 <th className="text-left p-4">
                   Expertise
@@ -381,7 +384,7 @@ function AdminMentors() {
                 <tr>
 
                   <td
-                    colSpan="9"
+                    colSpan="10"
                     className="text-center p-10 text-gray-500"
                   >
                     {search
@@ -457,6 +460,9 @@ function AdminMentors() {
                           mentor.user?.email ||
                           "N/A"}
 
+                      </td>
+                      <td className="p-4">
+                        {mentor.phone || "N/A"}
                       </td>
 
                       {/* EXPERTISE */}

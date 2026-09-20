@@ -18,6 +18,10 @@ class MentorSerializer(serializers.ModelSerializer):
         source="user.email",
         read_only=True
     )
+    phone = serializers.CharField(
+    source="user.phone",
+    read_only=True
+)
 
     profile_image = serializers.SerializerMethodField()
 
@@ -29,6 +33,7 @@ class MentorSerializer(serializers.ModelSerializer):
             "user",
             "name",
             "email",
+            "phone",
             "expertise",
             "experience",
             "college",
@@ -48,6 +53,7 @@ class MentorSerializer(serializers.ModelSerializer):
             "user",
             "name",
             "email",
+            "phone",
             "is_verified",
             "is_founder",
         ]
