@@ -70,7 +70,7 @@ urlpatterns = [
     # Contact
     path("api/contact/", include("contact.urls")),
 
-    path("api/announcements/", include("contact.urls")),
+    path("api/announcements/", include("contact.announcement_urls")),
 
     # Progress
     path("api/progress/", include("progress.urls")),
