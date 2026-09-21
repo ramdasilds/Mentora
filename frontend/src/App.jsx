@@ -63,6 +63,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminStudents from "./pages/AdminStudents";
 import AdminMentors from "./pages/AdminMentors";
 import AdminServices from "./pages/AdminServices";
+import AdminAnnouncements from "./pages/AdminAnnouncements";
 import AdminPayments from "./pages/AdminPayments";
 import AdminBookings from "./pages/AdminBookings";
 import AdminResources from "./pages/AdminResources";
@@ -288,6 +289,14 @@ function App() {
               </AdminRoute>
             }
           />
+          <Route
+  path="/admin/announcements"
+  element={
+    <AdminRoute>
+      <AdminAnnouncements />
+    </AdminRoute>
+  }
+/>
           <Route
   path="/admin/contact-messages"
   element={

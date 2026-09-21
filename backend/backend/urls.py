@@ -1,33 +1,25 @@
 """
 URL configuration for backend project.
 """
-
 from django.contrib import admin
 from django.urls import path, include
 from django.http import JsonResponse
 from django.views.static import serve
 from django.urls import re_path
-
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-
 from django.conf import settings
 from django.conf.urls.static import static
-
-
 # ==========================================
 # ROOT / HEALTH CHECK
 # ==========================================
-
 def home(request):
     return JsonResponse({
         "status": "success",
         "message": "Mentora Backend is Live 🚀"
     })
-
-
 # ==========================================
 # URL PATTERNS
 # ==========================================
@@ -78,14 +70,14 @@ urlpatterns = [
     # Contact
     path("api/contact/", include("contact.urls")),
 
+    path("api/announcements/", include("contact.urls")),
+
     # Progress
     path("api/progress/", include("progress.urls")),
 
     # Resources
     path("api/resources/", include("resources.urls")),
 ]
-
-
 # ==========================================
 # MEDIA FILES
 # ==========================================
